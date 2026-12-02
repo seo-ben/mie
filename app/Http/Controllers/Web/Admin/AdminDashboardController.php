@@ -14,11 +14,12 @@ use App\Models\{
     Agency,
     SavingsAccount,
     TontineAccount,
-    TontineCycle
+    TontineCycle,
+    StaffPayment
 };
-use App\Models\StaffPayment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 
@@ -28,7 +29,9 @@ class AdminDashboardController extends Controller
         private MonitoringService $monitoringService
     ) {
         $this->middleware(function ($request, $next) {
-            if (!auth()->user()->hasRole(['administrateur_systeme', 'administrateur_reglementaire'])) {
+            /** @var \App\Models\User|null $currentUser */
+            $currentUser = Auth::user();
+            if (!$currentUser || !$currentUser->hasRole(['administrateur_systeme', 'administrateur_reglementaire'])) {
                 abort(403, 'Accès non autorisé');
             }
             return $next($request);
@@ -41,7 +44,7 @@ class AdminDashboardController extends Controller
     public function index(Request $request)
     {
         $period = $request->integer('period', 30);
-        $cacheKey = "admin_dashboard_{$period}_" . auth()->id();
+        $cacheKey = "admin_dashboard_{$period}_" . Auth::id();
 
         // Cache de 5 minutes pour améliorer les performances
         $dashboardData = Cache::remember($cacheKey, 300, function () use ($period) {
