@@ -277,7 +277,13 @@ class AdminDashboardController extends Controller
             ->where('status', 'paid')
             ->sum('amount');
 
-        $totalCosts = $savingsInterestCost + $payroll;
+        $enterpriseExpenses = \Illuminate\Support\Facades\Schema::hasTable('enterprise_expenses')
+            ? \App\Models\EnterpriseExpense::whereBetween('expense_date', [$startDate->toDateString(), $endDate->toDateString()])
+                ->where('status', 'paid')
+                ->sum('amount')
+            : 0;
+
+        $totalCosts = $savingsInterestCost + $payroll + $enterpriseExpenses;
         $netProfit = $totalRevenue - $totalCosts;
         $profitMargin = $totalRevenue > 0 ? round(($netProfit / $totalRevenue) * 100, 2) : 0;
 
