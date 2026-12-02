@@ -70,11 +70,11 @@ class AdminDashboardController extends Controller
             'total_balance' => $dashboardData['overview']['financial']['total_deposits'],
             'total_loans' => $dashboardData['overview']['financial']['loan_portfolio'],
             'active_loans_count' => $dashboardData['overview']['loans']['active'],
-            
+
             'active_tontines_count' => $dashboardData['financial']['tontine_performance']['active_accounts'] ?? 0,
             'tontine_collections_sum' => $dashboardData['financial']['tontine_performance']['total_collected'] ?? 0,
             'tontine_payouts_sum' => $dashboardData['financial']['tontine_performance']['total_payouts'] ?? 0,
-            
+
             'savings_deposits_sum' => $dashboardData['financial']['savings_performance']['new_deposits'] ?? 0,
             'savings_withdrawals_sum' => $dashboardData['financial']['savings_performance']['withdrawals'] ?? 0,
             'savings_net_flow' => $dashboardData['financial']['savings_performance']['net_flow'] ?? 0,
@@ -230,7 +230,7 @@ class AdminDashboardController extends Controller
         $loanInterestIncome = LoanPayment::whereBetween('paid_date', [$startDate, $endDate])
             ->where('status', 'paid')
             ->sum('interest_amount');
-            
+
         $loanPenalties = LoanPayment::whereBetween('paid_date', [$startDate, $endDate])
             ->where('status', 'paid')
             ->sum('penalty_amount');
@@ -238,7 +238,7 @@ class AdminDashboardController extends Controller
         // Commissions Tontines : 1/31 (Daily/Monthly) ou 1/52 (Weekly)
         // Selon la logique du AdminTontineController (l.298 et l.473)
         $tontineRevenue = 0;
-        
+
         // Volume collecté pour cycles Daily/Monthly (Commission 1/31)
         $volumeStandard = TontineCycle::whereBetween('payout_date', [$startDate, $endDate])
             ->where('status', 'completed')
@@ -277,13 +277,7 @@ class AdminDashboardController extends Controller
             ->where('status', 'paid')
             ->sum('amount');
 
-        $enterpriseExpenses = \Illuminate\Support\Facades\Schema::hasTable('enterprise_expenses')
-            ? \App\Models\EnterpriseExpense::whereBetween('expense_date', [$startDate->toDateString(), $endDate->toDateString()])
-                ->where('status', 'paid')
-                ->sum('amount')
-            : 0;
-
-        $totalCosts = $savingsInterestCost + $payroll + $enterpriseExpenses;
+        $totalCosts = $savingsInterestCost + $payroll;
         $netProfit = $totalRevenue - $totalCosts;
         $profitMargin = $totalRevenue > 0 ? round(($netProfit / $totalRevenue) * 100, 2) : 0;
 
