@@ -11,6 +11,7 @@ use App\Models\TontineAccount;
 use App\Models\TontineCycle;
 use App\Models\SavingsAccount;
 use App\Models\StaffPayment;
+use App\Models\EnterpriseExpense;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -298,8 +299,13 @@ class AdminProfitabilityController extends Controller
         $payroll = StaffPayment::whereBetween('payment_date', [$startDate, $endDate])
             ->where('status', 'paid')
             ->sum('amount');
+        $enterpriseExpenses = \Illuminate\Support\Facades\Schema::hasTable('enterprise_expenses')
+            ? EnterpriseExpense::whereBetween('expense_date', [$startDate->toDateString(), $endDate->toDateString()])
+                ->where('status', 'paid')
+                ->sum('amount')
+            : 0;
             
-        return $savingsInterest + $payroll;
+        return $savingsInterest + $payroll + $enterpriseExpenses;
     }
 
     /**

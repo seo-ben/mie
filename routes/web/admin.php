@@ -19,6 +19,7 @@ use App\Http\Controllers\Web\Admin\AdminAnomalyController;
 use App\Http\Controllers\Web\Admin\CashierSessionController;
 use App\Http\Controllers\Web\Admin\AdminPayrollController;
 use App\Http\Controllers\Web\Admin\TreasuryController;
+use App\Http\Controllers\Web\Admin\AdminExpenseDebtController;
 use App\Http\Controllers\Web\Manager\ManagerDashboardController;
 use App\Http\Controllers\Web\Manager\ManagerKYCController;
 use App\Http\Controllers\Web\Manager\ManagerTransactionController;
@@ -244,6 +245,16 @@ Route::middleware(['role:administrateur_systeme,administrateur_reglementaire'])-
         Route::get('/', [TreasuryController::class, 'index'])->name('index');
         Route::post('movimento', [TreasuryController::class, 'store'])->name('store');
         Route::post('initialize', [TreasuryController::class, 'initialize'])->name('initialize');
+    });
+
+    // Dépenses de l'Entreprise, Dettes & Traçabilité Financière
+    Route::prefix('expenses-debts')->name('expenses-debts.')->group(function () {
+        Route::get('/', [AdminExpenseDebtController::class, 'index'])->name('index');
+        Route::post('expenses', [AdminExpenseDebtController::class, 'storeExpense'])->name('expenses.store');
+        Route::post('expenses/{expense}/cancel', [AdminExpenseDebtController::class, 'cancelExpense'])->name('expenses.cancel');
+        Route::post('debts', [AdminExpenseDebtController::class, 'storeDebt'])->name('debts.store');
+        Route::post('debts/{debt}/payment', [AdminExpenseDebtController::class, 'storeDebtPayment'])->name('debts.payment');
+        Route::post('debts/{debt}/cancel', [AdminExpenseDebtController::class, 'cancelDebt'])->name('debts.cancel');
     });
 
     // Gestion des tontines

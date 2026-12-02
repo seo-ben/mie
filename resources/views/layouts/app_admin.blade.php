@@ -392,6 +392,10 @@
                     <i class="fas fa-vault text-amber-500"></i>
                     <span>Trésorerie & Coffres</span>
                 </a>
+                <a href="{{ route('admin.expenses-debts.index') }}" class="sidebar-item-corporate {{ request()->routeIs('admin.expenses-debts.*') ? 'active' : '' }}">
+                    <i class="fas fa-receipt text-rose-500"></i>
+                    <span>Dépenses & Dettes</span>
+                </a>
                 <a href="{{ route('admin.transactions.index') }}" class="sidebar-item-corporate {{ request()->routeIs('admin.transactions.*') ? 'active' : '' }}">
                     <i class="fas fa-file-invoice-dollar text-blue-500"></i>
                     <span>Grand Livre des Flux</span>
