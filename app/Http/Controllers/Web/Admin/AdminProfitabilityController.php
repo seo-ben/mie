@@ -1167,7 +1167,7 @@ class AdminProfitabilityController extends Controller
         // Nécessite une bibliothèque comme DomPDF ou TCPDF
         // Exemple avec DomPDF
         try {
-            $pdf = \PDF::loadView('admin.profitability.pdf-report', $reportData);
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.profitability.pdf-report', $reportData);
             return $pdf->download('rapport-investisseur-' . date('Y-m-d') . '.pdf');
         } catch (\Exception $e) {
             return back()->with('error', 'Erreur lors de la génération du PDF: ' . $e->getMessage());
@@ -1181,7 +1181,7 @@ class AdminProfitabilityController extends Controller
     {
         // Nécessite PhpSpreadsheet ou Laravel Excel
         try {
-            return \Excel::download(new \App\Exports\InvestorReportExport($reportData),
+            return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\InvestorReportExport($reportData),
                 'rapport-investisseur-' . date('Y-m-d') . '.xlsx');
         } catch (\Exception $e) {
             return back()->with('error', 'Erreur lors de la génération du fichier Excel: ' . $e->getMessage());
