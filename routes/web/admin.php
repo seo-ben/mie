@@ -74,7 +74,7 @@ Route::middleware(['role:administrateur_systeme,administrateur_reglementaire'])-
             $user->save();
 
             \App\Models\AuditLog::create([
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'action' => $user->can_open_cashier_session ? 'GRANT_CASHIER_OPEN_PERMISSION' : 'REVOKE_CASHIER_OPEN_PERMISSION',
                 'table_name' => 'users',
                 'record_id' => $user->id,

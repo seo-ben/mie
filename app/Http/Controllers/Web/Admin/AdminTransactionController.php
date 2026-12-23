@@ -25,7 +25,7 @@ class AdminTransactionController extends Controller
             'receipt'
         ]);
 
-        $user = auth()->user();
+        $user = Auth::user();
 
         // Filtrage par Agence (Isolation Multi-Agence)
         if (
@@ -237,7 +237,7 @@ class AdminTransactionController extends Controller
 
             $transaction->update([
                 'status'       => 'completed',
-                'validated_by' => auth()->id(),
+                'validated_by' => Auth::id(),
                 'validated_at' => now(),
             ]);
 
@@ -279,7 +279,7 @@ class AdminTransactionController extends Controller
             $transaction->update([
                 'status'           => 'rejected',
                 'rejection_reason' => $request->reason,
-                'validated_by'     => auth()->id(),
+                'validated_by'     => Auth::id(),
                 'validated_at'     => now(),
             ]);
 
