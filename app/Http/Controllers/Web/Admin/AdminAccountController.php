@@ -116,6 +116,7 @@ class AdminAccountController extends Controller
             $request->validate([
                 'account_type' => 'required|in:savings,tontine',
                 // Validation pour compte épargne
+                'opening_date' => 'nullable|date',
                 'interest_rate' => 'nullable|numeric|min:0|max:100',
                 'minimum_balance' => 'nullable|numeric|min:0',
                 'monthly_fee' => 'nullable|numeric|min:0',
@@ -161,6 +162,10 @@ class AdminAccountController extends Controller
                 }
 
                 // 2ï¸â£ Créer le compte de base
+                $openingDate = $request->filled('opening_date')
+                    ? Carbon::parse($request->input('opening_date') . ' ' . now()->format('H:i:s'))
+                    : now();
+
                 $account = Account::create([
                     'client_id' => $clientId,
                     'account_number' => $this->generateAccountNumber($request->account_type),
@@ -168,9 +173,9 @@ class AdminAccountController extends Controller
                     'status' => 'active', // Directement actif car les frais sont payés à la création
                     'activation_fee' => $activationFee,
                     'created_by' => \Illuminate\Support\Facades\Auth::id(),
-                    'created_at' => now(),
+                    'created_at' => $openingDate,
                     'activated_by' => \Illuminate\Support\Facades\Auth::id(),
-                    'activated_at' => now(),
+                    'activated_at' => $openingDate,
                     'balance' => 0, // Le solde reste à 0 car les frais vont dans les revenus
                 ]);
 
@@ -189,8 +194,8 @@ class AdminAccountController extends Controller
                     'processed_by' => \Illuminate\Support\Facades\Auth::id(),
                     'cashier_session_id' => $this->getCurrentSessionId(),
                     'agency_id' => \Illuminate\Support\Facades\Auth::user()->agency_id ?? $account->client->agency_id,
-                    'processed_at' => now(),
-                    'transaction_date' => now(),
+                    'processed_at' => $openingDate,
+                    'transaction_date' => $openingDate,
                 ]);
 
                 // 4ï¸â£ Si c'est un compte d'épargne
@@ -206,7 +211,7 @@ class AdminAccountController extends Controller
 
                 // 5ï¸â£ Si c'est une tontine
                 if ($request->account_type === 'tontine') {
-                    $startDate = now();
+                    $startDate = $openingDate->copy();
                     $endDate = (clone $startDate)->addMonths((int) $request->cycle_duration_months);
 
                     // ð¹ Calcul du nombre de périodes (Règles institutionnelles : 31j par mois / 52s par an)
@@ -354,6 +359,7 @@ class AdminAccountController extends Controller
                 ->findOrFail($accountId);
 
             $request->validate([
+                'opening_date' => 'nullable|date',
                 'interest_rate' => 'nullable|numeric|min:0|max:100',
                 'minimum_balance' => 'nullable|numeric|min:0',
                 'monthly_fee' => 'nullable|numeric|min:0',
@@ -364,6 +370,15 @@ class AdminAccountController extends Controller
 
             try {
                 DB::beginTransaction();
+
+                $newOpeningDate = null;
+                if ($request->filled('opening_date')) {
+                    $existingTime = ($account->activated_at ?? $account->created_at ?? now())->format('H:i:s');
+                    $newOpeningDate = Carbon::parse($request->input('opening_date') . ' ' . $existingTime);
+                    $account->created_at = $newOpeningDate;
+                    $account->activated_at = $newOpeningDate;
+                    $account->save();
+                }
 
                 if ($account->account_type === 'savings' && $account->savingsAccount) {
                     $account->savingsAccount->update([
@@ -393,13 +408,29 @@ class AdminAccountController extends Controller
                     };
                     $totalExpected = $newTontineAmount * $totalPeriods;
 
-                    $account->tontineAccount->update([
+                    $tontineUpdate = [
                         'tontine_amount' => $newTontineAmount,
                         'cycle_duration_months' => $duration,
                         'payment_frequency' => $frequency,
                         'expected_monthly_payment' => $newTontineAmount,
                         'total_expected' => $totalExpected,
-                    ]);
+                    ];
+                    if ($newOpeningDate) {
+                        $tontineUpdate['cycle_start_date'] = $newOpeningDate;
+                        $tontineUpdate['cycle_end_date'] = (clone $newOpeningDate)->addMonths($duration);
+                    }
+                    $account->tontineAccount->update($tontineUpdate);
+
+                    if ($newOpeningDate && $activeCycle && $activeCycle->cycle_number == 1) {
+                        $cycleEnd = match ($frequency) {
+                            'daily' => $newOpeningDate->copy()->addDays(31),
+                            default => $newOpeningDate->copy()->addMonths(1),
+                        };
+                        $activeCycle->update([
+                            'start_date' => $newOpeningDate,
+                            'end_date'   => $cycleEnd,
+                        ]);
+                    }
 
                     // Si le cycle actif n'a pas encore de cotisation, adapter son target_amount
                     if ($activeCycle && $activeCycle->collected_amount == 0) {
@@ -622,7 +653,9 @@ class AdminAccountController extends Controller
 
             // Calculer les dates du cycle
             if ($cycleNumber == 1) {
-                $startDate = now();
+                $startDate = $tontineAccount->cycle_start_date
+                    ? Carbon::parse($tontineAccount->cycle_start_date)
+                    : now();
             } else {
                 $lastCycle = $tontineAccount->cycles()->latest('cycle_number')->first();
                 $startDate = $lastCycle ? $lastCycle->end_date->copy()->addDay() : now();

@@ -112,9 +112,17 @@
                     @forelse($contributions as $contribution)
                     <tr class="hover:bg-slate-50/50 transition-colors">
                         <td>
-                            <div class="flex flex-col">
-                                <span class="text-xs font-bold text-slate-700">{{ $contribution->transaction_date->format('d/m/Y') }}</span>
-                                <span class="text-[9px] font-bold text-slate-400">{{ $contribution->transaction_date->format('H:i') }}</span>
+                            <div class="flex items-center gap-2">
+                                <div class="flex flex-col">
+                                    <span class="text-xs font-bold text-slate-700" id="tx-date-{{ $contribution->id }}">{{ $contribution->transaction_date->format('d/m/Y') }}</span>
+                                    <span class="text-[9px] font-bold text-slate-400">{{ $contribution->transaction_date->format('H:i') }}</span>
+                                </div>
+                                <button type="button"
+                                        onclick="openEditDateModal({{ $contribution->id }}, '{{ $contribution->transaction_reference }}', '{{ $contribution->transaction_date->format('Y-m-d') }}')"
+                                        class="w-6 h-6 inline-flex items-center justify-center rounded bg-amber-50 text-amber-600 hover:bg-amber-100 transition"
+                                        title="Modifier la date">
+                                    <i class="fas fa-calendar-pen text-[10px]"></i>
+                                </button>
                             </div>
                         </td>
                         <td>
@@ -253,4 +261,5 @@
     </div>
     @endif
 </div>
+@include('admin.transactions.partials.edit-date-modal')
 @endsection

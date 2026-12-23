@@ -347,7 +347,17 @@
                             @foreach($account->transactions as $transaction)
                             <tr class="hover:bg-slate-50/50 transition-colors group">
                                 <td class="text-[11px] font-bold text-slate-500 uppercase py-4">
-                                    {{ $transaction->transaction_date ? $transaction->transaction_date->format('d/m/Y H:i') : 'Indéterminé' }}
+                                    <div class="flex items-center gap-2">
+                                        <span id="tx-date-{{ $transaction->id }}">{{ $transaction->transaction_date ? $transaction->transaction_date->format('d/m/Y H:i') : 'Indéterminé' }}</span>
+                                        @if($transaction->transaction_date)
+                                            <button type="button"
+                                                    onclick="openEditDateModal({{ $transaction->id }}, '{{ $transaction->transaction_reference }}', '{{ $transaction->transaction_date->format('Y-m-d') }}')"
+                                                    class="w-6 h-6 inline-flex items-center justify-center rounded bg-amber-50 text-amber-600 hover:bg-amber-100 transition"
+                                                    title="Modifier la date">
+                                                <i class="fas fa-calendar-pen text-[10px]"></i>
+                                            </button>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td>
                                     <div class="flex items-center gap-2">
@@ -532,4 +542,5 @@
     });
 </script>
 @endif
+@include('admin.transactions.partials.edit-date-modal')
 @endsection

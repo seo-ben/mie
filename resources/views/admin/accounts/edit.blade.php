@@ -142,7 +142,12 @@
                                 @error('minimum_balance') <p class="text-[9px] font-bold text-rose-500 uppercase mt-1">{{ $message }}</p> @enderror
                             </div>
 
-                            <div class="space-y-2 md:col-span-2">
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Date d'Ouverture / Création (Admin)</label>
+                                <input type="date" name="opening_date" value="{{ old('opening_date', ($account->activated_at ?? $account->created_at)->format('Y-m-d')) }}" class="bank-input font-bold text-slate-800">
+                            </div>
+
+                            <div class="space-y-2">
                                 <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Redevance de Maintenance Mensuelle (XOF) *</label>
                                 <div class="relative">
                                     <input type="number" name="monthly_fee" value="{{ old('monthly_fee', $account->savingsAccount->monthly_fee) }}" min="0" step="any" class="bank-input font-black text-blue-600 @error('monthly_fee') border-rose-500 @enderror">
@@ -210,6 +215,11 @@
                                     @endforeach
                                 </select>
                                 @error('cycle_duration_months') <p class="text-[9px] font-bold text-rose-500 uppercase mt-1">{{ $message }}</p> @enderror
+                            </div>
+
+                            <div class="space-y-2 md:col-span-2">
+                                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Date d'Ouverture / Début du Cycle (Admin)</label>
+                                <input type="date" name="opening_date" value="{{ old('opening_date', ($account->tontineAccount->cycle_start_date ?? $account->activated_at ?? $account->created_at)->format('Y-m-d')) }}" class="bank-input font-bold text-purple-700">
                             </div>
                         </div>
 

@@ -213,6 +213,7 @@ class AdminTontineController extends Controller
             'payment_reference' => 'nullable|string|max:255',
             'mobile_money_operator' => 'required_if:payment_method,mobile_money|in:tmoney,flooz',
             'description' => 'nullable|string|max:500',
+            'transaction_date' => 'nullable|date',
         ]);
         try {
             DB::beginTransaction();
@@ -247,6 +248,10 @@ class AdminTontineController extends Controller
             $currentBalance = (float) ($tontine->account->balance ?? 0);
             $newBalance = $currentBalance + $amount;
 
+            $txDate = ($request->filled('transaction_date') && in_array(Auth::user()?->role, ['administrateur_systeme', 'administrateur_reglementaire']))
+                ? Carbon::parse($request->input('transaction_date') . ' ' . now()->format('H:i:s'))
+                : now();
+
             // Créer la transaction principale
             $transaction = Transaction::create([
                 'transaction_reference' => 'TON-' . strtoupper(uniqid()),
@@ -262,8 +267,8 @@ class AdminTontineController extends Controller
             'balance_after'  => $newBalance,
             'processed_by' => Auth::id(),
             'agency_id' => Auth::user()->agency_id,
-            'processed_at' => now(),
-            'transaction_date' => now(),
+            'processed_at' => $txDate,
+            'transaction_date' => $txDate,
             ]);
 
             // Mettre à jour le solde du compte

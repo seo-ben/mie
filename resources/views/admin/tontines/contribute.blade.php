@@ -237,16 +237,27 @@
                 </div>
             </div>
 
-            <!-- Référence de paiement -->
-            <div class="space-y-3">
-                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Référence Externe (Optionnel)</label>
-                <div class="relative">
-                    <input type="text"
-                           name="payment_reference"
-                           class="w-full pl-4 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-1 focus:ring-purple-500 focus:border-purple-500 outline-none transition font-mono uppercase"
-                           placeholder="ID Transaction..."
-                           value="{{ old('payment_reference') }}">
-                    <i class="fas fa-barcode absolute right-4 top-1/2 -translate-y-1/2 text-slate-300"></i>
+            <!-- Date de cotisation & Référence -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-3">
+                    <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Date de la Cotisation (Admin)</label>
+                    <input type="date"
+                           name="transaction_date"
+                           class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-1 focus:ring-purple-500 focus:border-purple-500 outline-none transition"
+                           value="{{ old('transaction_date', date('Y-m-d')) }}">
+                </div>
+
+                <!-- Référence de paiement -->
+                <div class="space-y-3">
+                    <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Référence Externe (Optionnel)</label>
+                    <div class="relative">
+                        <input type="text"
+                               name="payment_reference"
+                               class="w-full pl-4 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-1 focus:ring-purple-500 focus:border-purple-500 outline-none transition font-mono uppercase"
+                               placeholder="ID Transaction..."
+                               value="{{ old('payment_reference') }}">
+                        <i class="fas fa-barcode absolute right-4 top-1/2 -translate-y-1/2 text-slate-300"></i>
+                    </div>
                 </div>
             </div>
 

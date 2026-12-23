@@ -134,6 +134,16 @@
                             </label>
                         </div>
                     </div>
+
+                    <div class="mt-6 pt-6 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Date d'Ouverture / Création du Compte (Admin)</label>
+                            <input type="date" name="opening_date" value="{{ old('opening_date', date('Y-m-d')) }}" class="bank-input font-bold text-slate-800">
+                        </div>
+                        <p class="text-[10px] font-medium text-slate-500 italic">
+                            Permet d'antidater l'ouverture (Épargne ou Tontine) pour la reprise d'historique.
+                        </p>
+                    </div>
                 </div>
 
                 <!-- Configuration : Épargne (Conditionnel) -->
