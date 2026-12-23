@@ -18,7 +18,7 @@ class ClientNotificationController extends Controller
      */
     public function index(Request $request)
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
         
         $notifications = Notification::where('recipient_type', 'client')
             ->where('recipient_id', $client->id)
@@ -70,7 +70,7 @@ class ClientNotificationController extends Controller
      */
     public function show($notificationId)
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
         
         $notification = Notification::where('recipient_type', 'client')
             ->where('recipient_id', $client->id)
@@ -110,7 +110,7 @@ class ClientNotificationController extends Controller
     public function markAsRead($notificationId)
     {
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
             
             $notification = Notification::where('recipient_type', 'client')
                 ->where('recipient_id', $client->id)
@@ -141,7 +141,7 @@ class ClientNotificationController extends Controller
     public function markAllAsRead()
     {
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
             
             $updated = Notification::where('recipient_type', 'client')
                 ->where('recipient_id', $client->id)
@@ -172,7 +172,7 @@ class ClientNotificationController extends Controller
     public function destroy($notificationId)
     {
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
             
             $notification = Notification::where('recipient_type', 'client')
                 ->where('recipient_id', $client->id)
@@ -200,7 +200,7 @@ class ClientNotificationController extends Controller
     public function clearRead()
     {
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
             
             $deleted = Notification::where('recipient_type', 'client')
                 ->where('recipient_id', $client->id)
@@ -228,7 +228,7 @@ class ClientNotificationController extends Controller
      */
     public function settings()
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
         
         // Récupérer les préférences depuis la base ou utiliser les valeurs par défaut
         $settings = $client->notification_settings ?? [
@@ -277,7 +277,7 @@ class ClientNotificationController extends Controller
         ]);
 
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
             
             $client->update([
                 'notification_settings' => $request->all()
@@ -302,7 +302,7 @@ class ClientNotificationController extends Controller
      */
     public function statistics()
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
         
         $stats = [
             'total' => Notification::where('recipient_type', 'client')
@@ -346,7 +346,7 @@ class ClientNotificationController extends Controller
         ]);
 
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
             
             $notification = $this->notificationService->createNotification(
                 'client',

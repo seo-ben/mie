@@ -146,7 +146,7 @@ class AgentDashboardController extends Controller
 
     private function getAgencyClientsQuery($user = null)
     {
-        $user = $user ?? auth()->user();
+        $user = $user ?? \Illuminate\Support\Facades\Auth::user();
         return Client::query()->where(function ($query) use ($user) {
             if ($user && ($user->role === 'caissier' || $user->agency_id)) {
                 $query->where('agency_id', $user->agency_id)
@@ -159,7 +159,7 @@ class AgentDashboardController extends Controller
 
     private function getOverviewStats($agentId, $period, $request = null)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $dateRange = $this->getDateRange($period, $request);
         
         $clientQuery = $this->getAgencyClientsQuery($user)->whereIn('registration_status', ['approved', 'pending']);
@@ -494,7 +494,7 @@ class AgentDashboardController extends Controller
 
     private function getRecentActivities($agentId, $limit = 15)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $clientQuery = Client::query();
         if ($user && $user->role === 'caissier') {
             $clientQuery->where('agency_id', $user->agency_id);

@@ -87,7 +87,7 @@ class AdminUserController extends Controller
         ]);
 
         AuditLog::create([
-            'user_id' => auth()->id(),
+            'user_id' => \Illuminate\Support\Facades\Auth::id(),
             'action' => 'CREATE_USER',
             'table_name' => 'users',
             'record_id' => $user->id,
@@ -175,7 +175,7 @@ class AdminUserController extends Controller
     {
         $user = User::findOrFail($userId);
 
-        if ($user->id === auth()->id()) {
+        if ($user->id === \Illuminate\Support\Facades\Auth::id()) {
             return redirect()->route('admin.users.index')
                 ->with('error', 'Vous ne pouvez pas désactiver votre propre compte.');
         }
@@ -183,7 +183,7 @@ class AdminUserController extends Controller
         $user->update(['is_active' => false]);
 
         AuditLog::create([
-            'user_id' => auth()->id(),
+            'user_id' => \Illuminate\Support\Facades\Auth::id(),
             'action' => 'DEACTIVATE_USER',
             'table_name' => 'users',
             'record_id' => $user->id,
@@ -250,7 +250,7 @@ class AdminUserController extends Controller
         $user->save();
 
         AuditLog::create([
-            'user_id' => auth()->id(),
+            'user_id' => \Illuminate\Support\Facades\Auth::id(),
             'action' => $enable ? 'ENABLE_2FA' : 'DISABLE_2FA',
             'table_name' => 'users',
             'record_id' => $user->id,
@@ -265,13 +265,13 @@ class AdminUserController extends Controller
     public function toggleStatus(Request $request, $userId)
     {
         $user = User::findOrFail($userId);
-        if ($user->id === auth()->id()) {
+        if ($user->id === \Illuminate\Support\Facades\Auth::id()) {
             return redirect()->route('admin.users.index')
                 ->with('error', 'Vous ne pouvez pas modifier votre propre statut.');
         }
         $user->update(['is_active' => !$user->is_active]);
         AuditLog::create([
-            'user_id' => auth()->id(),
+            'user_id' => \Illuminate\Support\Facades\Auth::id(),
             'action' => $user->is_active ? 'ACTIVATE_USER' : 'DEACTIVATE_USER',
             'table_name' => 'users',
             'record_id' => $user->id,
@@ -303,7 +303,7 @@ class AdminUserController extends Controller
         $user->save();
 
         AuditLog::create([
-            'user_id' => auth()->id(),
+            'user_id' => \Illuminate\Support\Facades\Auth::id(),
             'action' => $user->can_open_cashier_session ? 'GRANT_CASHIER_OPEN_PERMISSION' : 'REVOKE_CASHIER_OPEN_PERMISSION',
             'table_name' => 'users',
             'record_id' => $user->id,
@@ -347,7 +347,7 @@ class AdminUserController extends Controller
             ]);
 
             AuditLog::create([
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'action' => 'TRANSFER_PORTFOLIO',
                 'table_name' => 'clients',
                 'record_id' => $targetUser->id,

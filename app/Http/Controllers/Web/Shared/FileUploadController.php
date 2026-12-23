@@ -25,7 +25,7 @@ class FileUploadController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $result = $this->fileService->uploadFile(
                 $request->file('file'),
@@ -58,7 +58,7 @@ class FileUploadController extends Controller
     public function delete($fileId)
     {
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $result = $this->fileService->deleteFile($fileId, $user->id);
 
@@ -82,7 +82,7 @@ class FileUploadController extends Controller
     public function info($fileId)
     {
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $info = $this->fileService->getFileInfo($fileId, $user->id);
 
@@ -106,7 +106,7 @@ class FileUploadController extends Controller
     public function download($fileId)
     {
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $file = $this->fileService->downloadFile($fileId, $user->id);
 

@@ -243,7 +243,7 @@ class AdminClientController extends Controller
                         'kyc_status' => 'approved',
                         'kyc_approved_at' => now(),
                         'kyc_expiry_date' => now()->addYears(2),
-                        'kyc_approved_by' => auth()->id(),
+                        'kyc_approved_by' => \Illuminate\Support\Facades\Auth::id(),
                         'registration_status' => 'approved',
                     ]);
                 }
@@ -421,7 +421,7 @@ class AdminClientController extends Controller
      */
     public function stats()
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         $query = Client::query();
 
@@ -486,7 +486,7 @@ class AdminClientController extends Controller
             'type' => 'in:name,phone,client_number'
         ]);
 
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $query = $request->get('query');
         $type = $request->get('type', 'name');
 
@@ -557,7 +557,7 @@ class AdminClientController extends Controller
                 'kyc_status' => 'approved',
                 'kyc_approved_at' => now(),
                 'kyc_expiry_date' => now()->addYears(2),
-                'kyc_approved_by' => auth()->id(),
+                'kyc_approved_by' => \Illuminate\Support\Facades\Auth::id(),
                 'registration_status' => 'approved',
             ]));
 

@@ -33,7 +33,7 @@ class AgentSyncController extends Controller
         try {
             $lastPulledAt = $request->get('last_pulled_at');
             $timestamp    = now()->timestamp * 1000;
-            $agentId      = auth()->id();
+            $agentId      = \Illuminate\Support\Facades\Auth::id();
 
             if (!$agentId) {
                 return response()->json(['success' => false, 'message' => 'Agent non authentifié'], 401);
@@ -134,7 +134,7 @@ class AgentSyncController extends Controller
     public function push(Request $request)
     {
         $changes = $request->get('changes', []);
-        $agent   = auth()->user();
+        $agent   = \Illuminate\Support\Facades\Auth::user();
 
         if (!$agent) {
             return response()->json(['success' => false, 'message' => 'Agent non authentifié'], 401);

@@ -253,7 +253,7 @@ class ClientAuthController extends Controller
             'id_expiry_date' => 'required|date|after:today'
         ]);
 
-        $client = auth()->user()->client;
+        $client = \Illuminate\Support\Facades\Auth::user()->client;
         $client->update($validated);
 
         return response()->json([
@@ -270,7 +270,7 @@ class ClientAuthController extends Controller
     {
         try {
             // Vérifier que le client qui parraine est authentifié
-            $referrer = auth()->user();
+            $referrer = \Illuminate\Support\Facades\Auth::user();
             if (!$referrer || $referrer->role !== 'client') {
                 return response()->json([
                     'success' => false,

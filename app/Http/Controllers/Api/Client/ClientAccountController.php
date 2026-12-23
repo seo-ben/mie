@@ -18,7 +18,7 @@ class ClientAccountController extends Controller
      */
     public function index(Request $request)
     {
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
         $accounts = $client->accounts()
             ->with(['savingsAccount', 'tontineAccount'])
             ->get();
@@ -31,7 +31,7 @@ class ClientAccountController extends Controller
      */
     public function store(CreateAccountRequest $request)
     {
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
         
         // Vérification KYC pour les comptes épargne
         if ($request->account_type === 'savings' && $client->kyc_status !== 'approved') {
@@ -54,7 +54,7 @@ class ClientAccountController extends Controller
      */
     public function show(Request $request, $accountId)
     {
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
         
         $account = $client->accounts()
             ->with(['transactions' => function($query) {
@@ -70,7 +70,7 @@ class ClientAccountController extends Controller
      */
     public function balanceHistory(Request $request, $accountId)
     {
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
         $account = $client->accounts()->findOrFail($accountId);
         
         $period = $request->get('period', '30'); // 7, 30, 90 days
@@ -87,7 +87,7 @@ class ClientAccountController extends Controller
      */
     public function activate(Request $request, $accountId)
     {
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
         $account = $client->accounts()->findOrFail($accountId);
 
         $result = $this->accountService->activateAccount(

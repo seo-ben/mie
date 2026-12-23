@@ -11,7 +11,7 @@ class UpdateParametersRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return auth()->user()->hasRole(['administrateur_systeme', 'administrateur_reglementaire']);
+        return \Illuminate\Support\Facades\Auth::user()->hasRole(['administrateur_systeme', 'administrateur_reglementaire']);
     }
 
     /**

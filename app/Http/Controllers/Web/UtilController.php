@@ -66,7 +66,7 @@ class UtilController extends Controller
      */
     public function systemParameters()
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $parameters = $this->utilityService->getAccessibleParameters($user->role);
 
         return response()->json([
@@ -80,7 +80,7 @@ class UtilController extends Controller
      */
     public function myPermissions()
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         return response()->json([
             'success' => true,

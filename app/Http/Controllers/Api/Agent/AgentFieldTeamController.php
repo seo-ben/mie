@@ -73,7 +73,7 @@ class AgentFieldTeamController extends Controller
      */
     public function index(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         [$startDate, $endDate, $dateLabel] = $this->resolveDateRange($request);
         $search = $request->get('search');
         $agencyId = $user->agency_id;
@@ -210,7 +210,7 @@ class AgentFieldTeamController extends Controller
      */
     public function show($agentId, Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         [$startDate, $endDate, $dateLabel] = $this->resolveDateRange($request);
         $agencyId = $user->agency_id;
 

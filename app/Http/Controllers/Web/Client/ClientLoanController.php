@@ -20,7 +20,7 @@ class ClientLoanController extends Controller
      */
     public function index(Request $request)
     {
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
 
         $loans = $client->loans()
             ->with(['payments'])
@@ -39,7 +39,7 @@ class ClientLoanController extends Controller
     public function store(LoanApplicationRequest $request)
     {
         try {
-            $client = auth()->user()->client ?? auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
 
             // Vérifier l'éligibilité
             $eligibility = $this->loanService->checkEligibility($client->id);
@@ -73,7 +73,7 @@ class ClientLoanController extends Controller
      */
     public function show($loanId)
     {
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
         $loan = $client->loans()->with(['payments'])->findOrFail($loanId);
 
         return new LoanResource($loan);
@@ -89,7 +89,7 @@ class ClientLoanController extends Controller
             'duration_months' => 'required|integer|min:6|max:24'
         ]);
 
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
 
         $simulation = $this->loanService->simulateLoan(
             $request->get('amount'),
@@ -108,7 +108,7 @@ class ClientLoanController extends Controller
      */
     public function schedule($loanId)
     {
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
         $loan = $client->loans()->findOrFail($loanId);
 
         $payments = LoanPayment::where('loan_id', $loanId)
@@ -137,7 +137,7 @@ class ClientLoanController extends Controller
         ]);
 
         try {
-            $client = auth()->user()->client ?? auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
             $loan = $client->loans()->findOrFail($loanId);
 
             $result = $this->loanService->processLoanPayment(
@@ -167,7 +167,7 @@ class ClientLoanController extends Controller
      */
     public function eligibility()
     {
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
         $eligibility = $this->loanService->checkEligibility($client->id);
 
         return response()->json([
@@ -181,7 +181,7 @@ class ClientLoanController extends Controller
      */
     public function paymentHistory($loanId)
     {
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
         $loan = $client->loans()->findOrFail($loanId);
 
         $payments = LoanPayment::where('loan_id', $loanId)

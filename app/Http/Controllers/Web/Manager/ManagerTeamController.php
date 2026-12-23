@@ -14,7 +14,7 @@ class ManagerTeamController extends Controller
      */
     public function agents(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         $agents = User::where('agency_id', $user->agency_id)
             ->where('role', 'LIKE', 'agent%')
@@ -39,7 +39,7 @@ class ManagerTeamController extends Controller
      */
     public function agentPerformance($agentId, Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $period = $request->get('period', '30d');
 
         // Vérifier que l'agent appartient à l'agence
@@ -63,7 +63,7 @@ class ManagerTeamController extends Controller
      */
     public function ranking(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $metric = $request->get('metric', 'clients_registered'); // clients_registered, collections, loan_recovery
         $period = $request->get('period', '30d');
 
@@ -80,7 +80,7 @@ class ManagerTeamController extends Controller
      */
     public function targets(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $month = $request->get('month', now()->format('Y-m'));
 
         $targets = $this->teamService->getTeamTargets($user->agency_id, $month);
@@ -105,7 +105,7 @@ class ManagerTeamController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             // Vérifier que l'agent appartient à l'agence
             $agent = User::where('agency_id', $user->agency_id)
@@ -138,7 +138,7 @@ class ManagerTeamController extends Controller
      */
     public function activityReport(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $date = $request->get('date', now()->format('Y-m-d'));
 
         $report = $this->teamService->getTeamActivityReport($user->agency_id, $date);
@@ -154,7 +154,7 @@ class ManagerTeamController extends Controller
      */
     public function schedule(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $date = $request->get('date', now()->format('Y-m-d'));
 
         $schedule = $this->teamService->getTeamSchedule($user->agency_id, $date);

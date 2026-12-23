@@ -66,7 +66,7 @@ class AdminUserController extends Controller
         ]);
 
         AuditLog::create([
-            'user_id' => auth()->id(),
+            'user_id' => \Illuminate\Support\Facades\Auth::id(),
             'action' => 'CREATE_USER',
             'entity_type' => 'user',
             'entity_id' => $user->id,
@@ -139,7 +139,7 @@ class AdminUserController extends Controller
     {
         $user = User::findOrFail($userId);
 
-        if ($user->id === auth()->id()) {
+        if ($user->id === \Illuminate\Support\Facades\Auth::id()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Vous ne pouvez pas supprimer votre propre compte'
@@ -149,7 +149,7 @@ class AdminUserController extends Controller
         $user->update(['is_active' => false]);
 
         AuditLog::create([
-            'user_id' => auth()->id(),
+            'user_id' => \Illuminate\Support\Facades\Auth::id(),
             'action' => 'DEACTIVATE_USER',
             'entity_type' => 'user',
             'entity_id' => $user->id,

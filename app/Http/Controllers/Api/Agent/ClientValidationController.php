@@ -57,7 +57,7 @@ class ClientValidationApiController extends Controller
         try {
             $client->registration_status = $validated['status'];
             $client->rejection_reason    = $validated['rejection_reason'] ?? null;
-            $client->validated_by        = auth()->id();
+            $client->validated_by        = \Illuminate\Support\Facades\Auth::id();
             $client->validated_at        = now();
 
             if ($validated['status'] === 'approved') {

@@ -130,7 +130,7 @@ class AgentTransactionController extends Controller
      */
     public function show(int $id): JsonResponse
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         $transaction = Transaction::with(['account.client', 'processedBy'])
             ->findOrFail($id);
@@ -165,7 +165,7 @@ class AgentTransactionController extends Controller
      */
     public function receipt(int $id): JsonResponse
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         $transaction = Transaction::with(['account.client', 'processedBy', 'agency'])
             ->findOrFail($id);
@@ -315,4 +315,4 @@ class AgentTransactionController extends Controller
             ], 500);
         }
     }
-}
+}

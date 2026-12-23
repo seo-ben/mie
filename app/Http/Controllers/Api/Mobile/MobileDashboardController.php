@@ -15,7 +15,7 @@ class MobileDashboardController extends Controller
      */
     public function lightVersion(Request $request)
     {
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
         
         // Cache pendant 5 minutes
         $dashboardData = cache()->remember(
@@ -34,7 +34,7 @@ class MobileDashboardController extends Controller
     public function deltaSync(Request $request)
     {
         $lastSync = $request->input('last_sync', '1970-01-01 00:00:00');
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
 
         $delta = [
             'accounts' => $client->accounts()

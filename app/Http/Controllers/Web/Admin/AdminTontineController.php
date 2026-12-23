@@ -192,7 +192,7 @@ class AdminTontineController extends Controller
                 ->with('error', 'Aucun cycle actif pour ce compte tontine.');
         }
 
-        // dd(auth()->id());
+        // dd(\Illuminate\Support\Facades\Auth::id());
 
 
         // Calcul du montant suggéré

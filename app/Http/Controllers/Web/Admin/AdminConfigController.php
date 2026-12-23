@@ -15,7 +15,7 @@ class AdminConfigController extends Controller
         private ConfigurationService $configService
     ) {
         $this->middleware(function ($request, $next) {
-            if (!auth()->user()->hasRole(['administrateur_systeme', 'administrateur_reglementaire'])) {
+            if (!\Illuminate\Support\Facades\Auth::user()->hasRole(['administrateur_systeme', 'administrateur_reglementaire'])) {
                 abort(403, 'Accès non autorisé');
             }
             return $next($request);
@@ -67,7 +67,7 @@ class AdminConfigController extends Controller
 
             // Log de l'action
             \App\Models\AuditLog::create([
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'action' => 'UPDATE_SYSTEM_PARAMETERS',
                 'entity_type' => 'system_config',
                 'entity_id' => 0,
@@ -222,7 +222,7 @@ class AdminConfigController extends Controller
 
             // Log de l'action
             \App\Models\AuditLog::create([
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'action' => 'CREATE_CONFIG_BACKUP',
                 'entity_type' => 'system_config',
                 'entity_id' => 0,
@@ -260,7 +260,7 @@ class AdminConfigController extends Controller
             if ($result['success']) {
                 // Log de l'action
                 \App\Models\AuditLog::create([
-                    'user_id' => auth()->id(),
+                    'user_id' => \Illuminate\Support\Facades\Auth::id(),
                     'action' => 'RESTORE_CONFIG_BACKUP',
                     'entity_type' => 'system_config',
                     'entity_id' => 0,
@@ -384,7 +384,7 @@ class AdminConfigController extends Controller
 
             // Log de l'action
             \App\Models\AuditLog::create([
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'action' => 'RESET_CONFIG_DEFAULTS',
                 'entity_type' => 'system_config',
                 'entity_id' => 0,
@@ -485,7 +485,7 @@ class AdminConfigController extends Controller
                     'parameter_type' => 'number',
                     'description' => $data['description'],
                     'category' => $data['category'],
-                    'created_by' => auth()->id() ?? 1,
+                    'created_by' => \Illuminate\Support\Facades\Auth::id() ?? 1,
                     'is_editable' => true
                 ]
             );

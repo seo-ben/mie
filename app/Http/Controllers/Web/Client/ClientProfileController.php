@@ -23,7 +23,7 @@ class ClientProfileController extends Controller
      */
     public function show()
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
         $client->load(['documents', 'agency', 'accounts']);
 
         $profileCompleteness = $this->calculateProfileCompleteness($client);
@@ -48,7 +48,7 @@ class ClientProfileController extends Controller
     public function update(UpdateClientProfileRequest $request)
     {
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
 
             // Vérifier si des champs critiques sont modifiés
             $criticalFields = ['phone', 'email', 'address'];
@@ -107,7 +107,7 @@ class ClientProfileController extends Controller
         ]);
 
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
 
             $file = $request->file('file');
             $documentType = $request->get('document_type');
@@ -156,7 +156,7 @@ class ClientProfileController extends Controller
     public function deleteDocument($documentId)
     {
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
 
             $document = ClientDocument::where('client_id', $client->id)
                 ->where('status', '!=', 'approved') // Ne peut pas supprimer un document approuvé
@@ -188,7 +188,7 @@ class ClientProfileController extends Controller
      */
     public function kycStatus()
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
         $client->load(['documents']);
 
         $requiredDocuments = ['id_front', 'id_back', 'photo'];
@@ -233,7 +233,7 @@ class ClientProfileController extends Controller
         ]);
 
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
 
             if (!Hash::check($request->get('current_password'), $client->password)) {
                 return response()->json([
@@ -281,7 +281,7 @@ class ClientProfileController extends Controller
         ]);
 
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
 
             // Enregistrer les paramètres biométriques
             $biometricData = [
@@ -319,7 +319,7 @@ class ClientProfileController extends Controller
      */
     public function changeHistory(Request $request)
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
 
         $history = \App\Models\AuditLog::where('entity_type', 'client')
             ->where('entity_id', $client->id)

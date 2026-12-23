@@ -66,7 +66,7 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             
             // Révoquer le token actuel
             $request->user()->currentAccessToken()->delete();
@@ -98,7 +98,7 @@ class AuthController extends Controller
      */
     public function me()
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         
         $userData = [
             'id' => $user->id,
@@ -127,7 +127,7 @@ class AuthController extends Controller
     public function refresh(Request $request)
     {
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             
             // Créer un nouveau token
             $token = $user->createToken('auth_token', ['*'], now()->addHours(24));
@@ -162,7 +162,7 @@ class AuthController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             if (!Hash::check($request->get('current_password'), $user->password)) {
                 return response()->json([

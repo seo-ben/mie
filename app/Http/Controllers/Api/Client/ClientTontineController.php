@@ -22,7 +22,7 @@ class ClientTontineController extends Controller
      */
     public function index()
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
         
         $tontines = TontineAccount::whereHas('account', function($query) use ($client) {
                 $query->where('client_id', $client->id);
@@ -64,7 +64,7 @@ class ClientTontineController extends Controller
      */
     public function show($tontineId)
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
         
         $tontine = TontineAccount::whereHas('account', function($query) use ($client) {
                 $query->where('client_id', $client->id);
@@ -125,7 +125,7 @@ class ClientTontineController extends Controller
      */
     public function cycles($tontineId)
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
         
         $tontine = TontineAccount::whereHas('account', function($query) use ($client) {
                 $query->where('client_id', $client->id);
@@ -179,7 +179,7 @@ class ClientTontineController extends Controller
         ]);
 
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
             $tontine = TontineAccount::whereHas('account', function($query) use ($client) {
                     $query->where('client_id', $client->id);
                 })->findOrFail($tontineId);
@@ -219,7 +219,7 @@ class ClientTontineController extends Controller
      */
     public function projection(Request $request, $tontineId)
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
         $tontine = TontineAccount::whereHas('account', function($query) use ($client) {
                 $query->where('client_id', $client->id);
             })->findOrFail($tontineId);
@@ -237,7 +237,7 @@ class ClientTontineController extends Controller
      */
     public function payouts($tontineId)
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
         $tontine = TontineAccount::whereHas('account', function($query) use ($client) {
                 $query->where('client_id', $client->id);
             })->findOrFail($tontineId);
@@ -275,7 +275,7 @@ class ClientTontineController extends Controller
     public function paymentReminder($tontineId)
     {
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
             $tontine = TontineAccount::whereHas('account', function($query) use ($client) {
                     $query->where('client_id', $client->id);
                 })->findOrFail($tontineId);

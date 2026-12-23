@@ -25,7 +25,7 @@ class AgentClientController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         $query = $this->clientsVisibleTo($user)
             ->with(['accounts.tontineAccount', 'agency', 'loans.payments']);
@@ -92,7 +92,7 @@ class AgentClientController extends Controller
         try {
             DB::beginTransaction();
 
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $clientData = $request->validated();
 
             // Génération du numéro client
@@ -180,7 +180,7 @@ class AgentClientController extends Controller
             DB::rollBack();
 
             Log::error('Erreur création client', [
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
@@ -200,7 +200,7 @@ class AgentClientController extends Controller
     public function show(int $clientId): JsonResponse
     {
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $client = $this->clientsVisibleTo($user)
                 ->with([
@@ -265,7 +265,7 @@ class AgentClientController extends Controller
         } catch (\Exception $e) {
             Log::error('Erreur récupération client', [
                 'client_id' => $clientId,
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'error' => $e->getMessage()
             ]);
 
@@ -283,7 +283,7 @@ class AgentClientController extends Controller
         try {
             DB::beginTransaction();
 
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $client = $this->clientsVisibleTo($user)
                 ->findOrFail($clientId);
@@ -328,7 +328,7 @@ class AgentClientController extends Controller
 
             Log::error('Erreur mise à jour client', [
                 'client_id' => $clientId,
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'error' => $e->getMessage()
             ]);
 
@@ -347,7 +347,7 @@ class AgentClientController extends Controller
     public function pendingAccounts(int $clientId): JsonResponse
     {
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $client = Client::where('registered_by', $user->id)
                 ->with(['accounts' => function($q) {
@@ -380,7 +380,7 @@ class AgentClientController extends Controller
         } catch (\Exception $e) {
             Log::error('Erreur récupération comptes en attente', [
                 'client_id' => $clientId,
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'error' => $e->getMessage()
             ]);
 
@@ -408,7 +408,7 @@ class AgentClientController extends Controller
         try {
             DB::beginTransaction();
 
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $client = Client::where('registered_by', $user->id)
                 ->findOrFail($clientId);
@@ -509,7 +509,7 @@ class AgentClientController extends Controller
 
             Log::error('Erreur activation comptes', [
                 'client_id' => $clientId,
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'error' => $e->getMessage()
             ]);
 
@@ -533,7 +533,7 @@ class AgentClientController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $query = $validated['query'];
             $type = $validated['type'] ?? 'name';
 
@@ -564,7 +564,7 @@ class AgentClientController extends Controller
         } catch (\Exception $e) {
             Log::error('Erreur recherche clients', [
                 'query' => $validated['query'] ?? null,
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'error' => $e->getMessage()
             ]);
 
@@ -580,7 +580,7 @@ class AgentClientController extends Controller
     public function stats(): JsonResponse
     {
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             // Statistiques des clients visibles (toute l'agence pour le caissier)
             $clientQuery = $this->clientsVisibleTo($user);
@@ -610,7 +610,7 @@ class AgentClientController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Erreur récupération statistiques', [
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'error' => $e->getMessage()
             ]);
 
@@ -622,7 +622,7 @@ class AgentClientController extends Controller
 
     public function approveKyc(int $clientId): JsonResponse
     {
-        $client = $this->clientsVisibleTo(auth()->user())->findOrFail($clientId);
+        $client = $this->clientsVisibleTo(\Illuminate\Support\Facades\Auth::user())->findOrFail($clientId);
 
         $client->update([
             'kyc_status' => 'approved',

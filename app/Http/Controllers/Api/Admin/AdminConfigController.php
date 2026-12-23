@@ -47,7 +47,7 @@ class AdminConfigController extends Controller
 
             // Log de l'action
             \App\Models\AuditLog::create([
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'action' => 'UPDATE_SYSTEM_PARAMETERS',
                 'entity_type' => 'system_config',
                 'entity_id' => 0,

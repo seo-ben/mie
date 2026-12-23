@@ -224,7 +224,7 @@ class AdminAnomalyController extends Controller
 
             DB::commit();
 
-            Log::info("Audit Doublons: {$deletedCount} doublons de " . number_format($amount, 0) . " XOF supprimés sur compte #{$accountId} par admin #" . auth()->id());
+            Log::info("Audit Doublons: {$deletedCount} doublons de " . number_format($amount, 0) . " XOF supprimés sur compte #{$accountId} par admin #" . \Illuminate\Support\Facades\Auth::id());
 
             return redirect()->back()->with('success', "Audit terminé avec succès : {$deletedCount} doublon(s) supprimé(s). Déduction de " . number_format($deletedAmount, 0, ',', ' ') . " XOF appliquée.");
 
@@ -315,7 +315,7 @@ class AdminAnomalyController extends Controller
 
             DB::commit();
 
-            Log::info("Audit Doublons Compte: {$deletedCount} doublons supprimés sur compte #{$accountId} (déduction de " . number_format($deletedAmount, 0) . " XOF) par admin #" . auth()->id());
+            Log::info("Audit Doublons Compte: {$deletedCount} doublons supprimés sur compte #{$accountId} (déduction de " . number_format($deletedAmount, 0) . " XOF) par admin #" . \Illuminate\Support\Facades\Auth::id());
 
             return redirect()->back()->with('success', "Compte assaini avec succès : {$deletedCount} doublon(s) supprimé(s). Déduction globale de " . number_format($deletedAmount, 0, ',', ' ') . " XOF appliquée.");
 
@@ -422,7 +422,7 @@ class AdminAnomalyController extends Controller
 
             DB::commit();
 
-            Log::info("Audit Doublons Global: {$totalDeletedTxs} doublons supprimés sur {$totalAccounts} comptes (Volume total déduit: " . number_format($totalDeletedAmount, 0) . " XOF) par admin #" . auth()->id());
+            Log::info("Audit Doublons Global: {$totalDeletedTxs} doublons supprimés sur {$totalAccounts} comptes (Volume total déduit: " . number_format($totalDeletedAmount, 0) . " XOF) par admin #" . \Illuminate\Support\Facades\Auth::id());
 
             return redirect()->route('admin.anomalies.index')->with('success', "Assainissement global terminé avec succès : {$totalDeletedTxs} doublon(s) supprimé(s) sur {$totalAccounts} compte(s). Total déduit : " . number_format($totalDeletedAmount, 0, ',', ' ') . " XOF.");
 
@@ -482,7 +482,7 @@ class AdminAnomalyController extends Controller
                     'payment_method'        => 'cash',
                     'description'           => $reason,
                     'status'                => 'completed',
-                    'processed_by'          => auth()->id(),
+                    'processed_by'          => \Illuminate\Support\Facades\Auth::id(),
                     'transaction_date'      => now(),
                     'balance_before'        => 0.00,
                     'balance_after'         => $targetAmount,
@@ -502,7 +502,7 @@ class AdminAnomalyController extends Controller
 
             DB::commit();
 
-            Log::info("Régularisation Compte #{$accountId} : Solde réaligné à " . number_format($targetAmount, 0) . " XOF par admin #" . auth()->id());
+            Log::info("Régularisation Compte #{$accountId} : Solde réaligné à " . number_format($targetAmount, 0) . " XOF par admin #" . \Illuminate\Support\Facades\Auth::id());
 
             return redirect()->back()->with('success', "Compte #{$account->account_number} régularisé à " . number_format($targetAmount, 0, ',', ' ') . " XOF avec succès. Les cycles ont été réalignés.");
 

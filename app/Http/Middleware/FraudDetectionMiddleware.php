@@ -9,7 +9,7 @@ class FraudDetectionMiddleware
 {
     public function handle(Request $request, Closure $next)
     {
-        $userId = auth()->id();
+        $userId = \Illuminate\Support\Facades\Auth::id();
         $ip = $request->ip();
         
         // Détection de tentatives multiples

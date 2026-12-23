@@ -16,7 +16,7 @@ class ManagerLoanController extends Controller
      */
     public function pending(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         
         $pendingLoans = Loan::whereHas('client', function($query) use ($user) {
                 $query->where('agency_id', $user->agency_id);
@@ -50,7 +50,7 @@ class ManagerLoanController extends Controller
      */
     public function show($loanId)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         
         $loan = Loan::whereHas('client', function($query) use ($user) {
                 $query->where('agency_id', $user->agency_id);
@@ -81,7 +81,7 @@ class ManagerLoanController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             
             $loan = Loan::whereHas('client', function($query) use ($user) {
                 $query->where('agency_id', $user->agency_id);
@@ -122,7 +122,7 @@ class ManagerLoanController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             
             $loan = Loan::whereHas('client', function($query) use ($user) {
                 $query->where('agency_id', $user->agency_id);
@@ -155,7 +155,7 @@ class ManagerLoanController extends Controller
      */
     public function analysis($loanId)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         
         $loan = Loan::whereHas('client', function($query) use ($user) {
             $query->where('agency_id', $user->agency_id);
@@ -181,7 +181,7 @@ class ManagerLoanController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             
             $loan = Loan::whereHas('client', function($query) use ($user) {
                 $query->where('agency_id', $user->agency_id);
@@ -213,7 +213,7 @@ class ManagerLoanController extends Controller
      */
     public function statistics(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $period = $request->get('period', '30d');
         
         $stats = $this->loanService->getLoanStatistics($user->agency_id, $period);
@@ -229,7 +229,7 @@ class ManagerLoanController extends Controller
      */
     public function pipeline()
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         
         $pipeline = $this->loanService->getLoanPipeline($user->agency_id);
 

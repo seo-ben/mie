@@ -496,14 +496,14 @@ class AgentCashierController extends Controller
             if ($request->get('type') === 'loan') {
                 // Traitement d'un remboursement de prêt
                 $loan = Loan::with(['client'])->lockForUpdate()->findOrFail($accountId);
-                
+
                 // S'assurer que l'échéancier existe
                 $this->ensureLoanSchedule($loan);
 
                 $loan->load(['payments' => function($q) {
                     $q->whereIn('status', ['pending', 'overdue', 'partial'])->orderBy('payment_number');
                 }]);
-                
+
                 $transaction = Transaction::create([
                     'transaction_reference' => $this->generateTransactionReference(),
                     'loan_id' => $loan->id,
@@ -538,15 +538,15 @@ class AgentCashierController extends Controller
                     }
 
                     $amountNeededForThisPayment = ($payment->expected_amount + $penaltyAmount) - $payment->paid_amount;
-                    
+
                     if ($amountNeededForThisPayment <= 0) continue;
 
                     // On prend ce qu'on peut payer pour cette échéance
                     $payForThis = min($remainingToDistribute, $amountNeededForThisPayment);
-                    
+
                     $remainingToDistribute -= $payForThis;
                     $newPaidAmount = $payment->paid_amount + $payForThis;
-                    
+
                     $status = ($newPaidAmount >= ($payment->expected_amount + $penaltyAmount)) ? 'paid' : 'partial';
 
                     $payment->update([
@@ -582,11 +582,11 @@ class AgentCashierController extends Controller
 
                 // Mettre à jour les totaux du prêt
                 $loan->increment('total_paid', $amount);
-                
+
                 // Mettre à jour le reste du capital (réduction approximative prioritaire sur le principal)
                 $reductionPrincipal = min($loan->outstanding_principal, $amount);
                 $reductionInterest = min($loan->outstanding_interest, $amount - $reductionPrincipal);
-                
+
                 $loan->decrement('outstanding_principal', $reductionPrincipal);
                 $loan->decrement('outstanding_interest', $reductionInterest);
 
@@ -657,7 +657,7 @@ class AgentCashierController extends Controller
                         $daysLate = now()->diffInDays($activeCycle->end_date);
                         $penaltyRate = SystemParameter::where('parameter_key', 'tontine_late_penalty_rate')->value('parameter_value') ?? 0.01;
                         $penaltyAmount = $tontine->tontine_amount * $penaltyRate * $daysLate;
-                        
+
                         if ($penaltyAmount > 0) {
                             $tontine->increment('total_penalties', $penaltyAmount);
                         }
@@ -667,7 +667,7 @@ class AgentCashierController extends Controller
                     $remainingAmount = $amount;
                     $cyclesAffected = [];
                     $currentCycle = $activeCycle;
-                    
+
                     // Fonds de Solidarité
                     $solidarityRate = SystemParameter::where('parameter_key', 'solidarity_fund_rate')->value('parameter_value') ?? 0.005;
                     $solidarityAmount = $amount * $solidarityRate;
@@ -683,7 +683,7 @@ class AgentCashierController extends Controller
 
                         $amountForThisCycle = min($remainingAmount, $cycleRemaining);
                         $newCollectedAmount = $currentCycle->collected_amount + $amountForThisCycle;
-                        
+
                         $currentCycle->update([
                             'collected_amount' => $newCollectedAmount,
                         ]);
@@ -896,7 +896,7 @@ class AgentCashierController extends Controller
             }
 
             $amount = $request->amount; // Montant que le client reçoit
-            
+
             // Calculer les frais de retrait via les paramètres système si non fournis
             if ($request->filled('withdrawal_fee')) {
                 $withdrawalFee = (float) $request->withdrawal_fee;
@@ -904,7 +904,7 @@ class AgentCashierController extends Controller
                 if ($account->account_type === 'tontine') {
                     $tontine = $account->tontineAccount;
                     $mise = (float) $tontine->tontine_amount;
-                    
+
                     if ($tontine->payment_frequency === 'daily') {
                         // Règle 1/31 : Une mise de commission par tranche de 31 jours
                         $nbDaysTotal = $amount / ($mise ?: 1);
@@ -1004,7 +1004,7 @@ class AgentCashierController extends Controller
     private function getActiveSession($user = null): ?CashierSession
     {
         $user = $user ?? Auth::user();
-        
+
         $session = CashierSession::where('user_id', $user->id)
             ->where('status', 'open')
             ->first();
@@ -1172,14 +1172,14 @@ class AgentCashierController extends Controller
     public function printReceipt(Transaction $transaction)
     {
         $transaction->load(['account.client', 'loan.client', 'processedBy', 'agency']);
-        
+
         $clientName = $transaction->client?->full_name;
-        
+
         // Fallback intelligent si le prêt n'était pas lié directement
         if (!$clientName) {
             $ref = $transaction->payment_reference ?? '';
             $desc = $transaction->description ?? '';
-            
+
             preg_match('/LOAN-[0-9]{4}-[0-9]{4}/', $ref . ' ' . $desc, $matches);
             if (!empty($matches[0])) {
                 $loan = Loan::where('loan_number', $matches[0])->with('client')->first();
@@ -1189,9 +1189,9 @@ class AgentCashierController extends Controller
                 }
             }
         }
-        
+
         $clientName = $clientName ?? 'N/A';
-        
+
         return view('agent.cashier.receipt', compact('transaction', 'clientName'));
     }
 
@@ -1236,7 +1236,7 @@ class AgentCashierController extends Controller
     private function createTontineCycle(TontineAccount $tontineAccount): TontineCycle
     {
         $cycleNumber = $tontineAccount->cycles()->count() + 1;
-        
+
         if ($cycleNumber == 1) {
             $startDate = now();
         } else {
@@ -1245,7 +1245,7 @@ class AgentCashierController extends Controller
         }
 
         $daysInCycle = 31;
-        
+
         switch ($tontineAccount->payment_frequency) {
             case 'daily':
                 $endDate = $startDate->copy()->addDays($daysInCycle);

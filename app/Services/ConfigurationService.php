@@ -516,7 +516,7 @@ class ConfigurationService
 
         $backup = [
             'created_at' => now()->toIso8601String(),
-            'created_by' => auth()->user()->full_name ?? 'System',
+            'created_by' => \Illuminate\Support\Facades\Auth::user()->full_name ?? 'System',
             'description' => $description,
             'version' => '1.0',
             'parameters' => $parameters,
@@ -563,7 +563,7 @@ class ConfigurationService
                 if ($parameter) {
                     $parameter->update([
                         'parameter_value' => $paramData['parameter_value'],
-                        'updated_by' => auth()->id(),
+                        'updated_by' => \Illuminate\Support\Facades\Auth::id(),
                     ]);
                     $restored++;
                 }
@@ -639,7 +639,7 @@ class ConfigurationService
 
             $query->update([
                 'parameter_value' => DB::raw('default_value'),
-                'updated_by' => auth()->id(),
+                'updated_by' => \Illuminate\Support\Facades\Auth::id(),
             ]);
 
             DB::commit();

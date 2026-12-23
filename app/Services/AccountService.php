@@ -32,7 +32,7 @@ class AccountService
                 'account_type' => $data['account_type'],
                 'activation_fee' => $activationFee,
                 'status' => 'pending_activation',
-                'created_by' => auth()->id()
+                'created_by' => \Illuminate\Support\Facades\Auth::id()
             ]);
 
             // Créer le compte spécialisé
@@ -94,7 +94,7 @@ class AccountService
                 'activation_payment_method' => $paymentData['payment_method'],
                 'activation_reference' => $paymentData['reference'] ?? null,
                 'activated_at' => now(),
-                'activated_by' => auth()->id()
+                'activated_by' => \Illuminate\Support\Facades\Auth::id()
             ]);
 
             // Enregistrer la transaction d'activation
@@ -108,7 +108,7 @@ class AccountService
                 'status' => 'completed',
                 'balance_before' => 0,
                 'balance_after' => 0,
-                'processed_by' => auth()->id()
+                'processed_by' => \Illuminate\Support\Facades\Auth::id()
             ]);
 
             DB::commit();

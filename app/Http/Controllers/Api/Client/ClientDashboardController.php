@@ -17,7 +17,7 @@ class ClientDashboardController extends Controller
      */
     public function index(Request $request)
     {
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
         $dashboardData = $this->dashboardService->getDashboardData($client->id);
 
         return new ClientDashboardResource($dashboardData);
@@ -28,7 +28,7 @@ class ClientDashboardController extends Controller
      */
     public function summary(Request $request)
     {
-        $client = auth()->user()->client ?? auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user()->client ?? \Illuminate\Support\Facades\Auth::user();
         $summary = $this->dashboardService->getClientSummary($client->id);
 
         return response()->json([

@@ -15,7 +15,7 @@ class ManagerTransactionController extends Controller
      */
     public function pending(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         
         $pending = Transaction::whereHas('account.client', function($query) use ($user) {
                 $query->where('agency_id', $user->agency_id);
@@ -48,7 +48,7 @@ class ManagerTransactionController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             
             $transaction = Transaction::whereHas('account.client', function($query) use ($user) {
                 $query->where('agency_id', $user->agency_id);
@@ -85,7 +85,7 @@ class ManagerTransactionController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             
             $transaction = Transaction::whereHas('account.client', function($query) use ($user) {
                 $query->where('agency_id', $user->agency_id);
@@ -117,7 +117,7 @@ class ManagerTransactionController extends Controller
      */
     public function validationHistory(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         
         $history = Transaction::whereHas('account.client', function($query) use ($user) {
                 $query->where('agency_id', $user->agency_id);
@@ -144,7 +144,7 @@ class ManagerTransactionController extends Controller
      */
     public function validationStats(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $period = $request->get('period', '30d');
         
         $stats = $this->transactionService->getValidationStats($user->agency_id, $period);
@@ -160,7 +160,7 @@ class ManagerTransactionController extends Controller
      */
     public function suspicious(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         
         $suspicious = $this->transactionService->getSuspiciousTransactions($user->agency_id);
 

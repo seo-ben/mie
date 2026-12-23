@@ -7,7 +7,7 @@ class LoanApplicationRequest extends FormRequest
 {
     public function authorize()
     {
-        return auth()->check();
+        return \Illuminate\Support\Facades\Auth::check();
     }
 
     public function rules()

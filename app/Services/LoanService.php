@@ -139,7 +139,7 @@ class LoanService
 
             $loan->update([
                 'status' => 'disbursed',
-                'disbursed_by' => auth()->id(),
+                'disbursed_by' => \Illuminate\Support\Facades\Auth::id(),
                 'disbursed_at' => now(),
                 'disbursement_method' => $disbursementData['method'],
                 'disbursement_reference' => $disbursementData['reference'] ?? null

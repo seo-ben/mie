@@ -17,7 +17,7 @@ class ManagerReportController extends Controller
      */
     public function agencyPerformance(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $period = $request->get('period', '30d');
 
         $report = $this->reportService->getAgencyPerformanceReport($user->agency_id, $period);
@@ -37,7 +37,7 @@ class ManagerReportController extends Controller
      */
     public function loanPortfolio(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         $portfolio = $this->reportService->getLoanPortfolioReport($user->agency_id);
 
@@ -52,7 +52,7 @@ class ManagerReportController extends Controller
      */
     public function collectionReport(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $date = $request->get('date', now()->format('Y-m-d'));
 
         $report = $this->reportService->getCollectionReport($user->agency_id, $date);
@@ -68,7 +68,7 @@ class ManagerReportController extends Controller
      */
     public function agentPerformance(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $period = $request->get('period', '30d');
 
         $performance = $this->reportService->getAgentPerformanceReport($user->agency_id, $period);
@@ -84,7 +84,7 @@ class ManagerReportController extends Controller
      */
     public function financial(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $period = $request->get('period', 'monthly'); // monthly, quarterly
         $year = $request->get('year', now()->year);
 
@@ -101,7 +101,7 @@ class ManagerReportController extends Controller
      */
     public function compliance(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         $compliance = $this->reportService->getComplianceReport($user->agency_id);
 
@@ -116,7 +116,7 @@ class ManagerReportController extends Controller
      */
     public function export(Request $request, $reportType)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $format = $request->get('format', 'pdf');
         $params = array_merge($request->all(), ['agency_id' => $user->agency_id]);
 
@@ -148,7 +148,7 @@ class ManagerReportController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $report = $this->reportService->generateCustomReport(
                 $user->agency_id,

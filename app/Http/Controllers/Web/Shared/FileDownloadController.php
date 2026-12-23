@@ -22,7 +22,7 @@ class FileDownloadController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $result = $this->fileService->uploadFile(
                 $request->file('file'),
@@ -55,7 +55,7 @@ class FileDownloadController extends Controller
     public function delete($fileId)
     {
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $this->fileService->deleteFile($fileId, $user->id);
 

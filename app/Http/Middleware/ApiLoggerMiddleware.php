@@ -36,9 +36,9 @@ class ApiLoggerMiddleware
 
     private function logActivity(Request $request, $response)
     {
-        if (auth()->check()) {
+        if (\Illuminate\Support\Facades\Auth::check()) {
             AuditLog::create([
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'action' => $request->method() . ' ' . $request->path(),
                 'entity_type' => 'api_call',
                 'entity_id' => 0,

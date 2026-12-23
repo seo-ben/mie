@@ -29,7 +29,7 @@ class ClientTransactionController extends Controller
      */
     public function index(Request $request)
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
 
         $query = Transaction::join('accounts', 'transactions.account_id', '=', 'accounts.id')
             ->where('accounts.client_id', $client->id)
@@ -123,7 +123,7 @@ class ClientTransactionController extends Controller
      */
     public function show($transactionId)
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
 
         $transaction = Transaction::join('accounts', 'transactions.account_id', '=', 'accounts.id')
             ->where('accounts.client_id', $client->id)
@@ -152,7 +152,7 @@ class ClientTransactionController extends Controller
     public function deposit(DepositRequest $request)
     {
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
 
             // Vérifier que le compte appartient au client
             $account = Account::where('client_id', $client->id)
@@ -194,7 +194,7 @@ class ClientTransactionController extends Controller
     public function withdrawal(WithdrawalRequest $request)
     {
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
 
             // Vérifier que le compte appartient au client et a un solde suffisant
             $account = Account::where('client_id', $client->id)
@@ -241,7 +241,7 @@ class ClientTransactionController extends Controller
     public function receipt($transactionId)
     {
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
 
             $transaction = Transaction::join('accounts', 'transactions.account_id', '=', 'accounts.id')
                 ->where('accounts.client_id', $client->id)
@@ -271,7 +271,7 @@ class ClientTransactionController extends Controller
     public function downloadReceipt($transactionId)
     {
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
 
             $transaction = Transaction::join('accounts', 'transactions.account_id', '=', 'accounts.id')
                 ->where('accounts.client_id', $client->id)
@@ -304,7 +304,7 @@ class ClientTransactionController extends Controller
         ]);
 
         try {
-            $client = auth()->user();
+            $client = \Illuminate\Support\Facades\Auth::user();
 
             $file = $this->transactionService->exportTransactions(
                 $client->id,
@@ -401,7 +401,7 @@ class ClientTransactionController extends Controller
      */
     public function statistics(Request $request): JsonResponse
     {
-        $client = auth()->user();
+        $client = \Illuminate\Support\Facades\Auth::user();
         $period = $request->get('period', '30d');
 
         $days = match($period) {
@@ -440,7 +440,7 @@ class ClientTransactionController extends Controller
         $query = $request->get('query');
         $type = $request->get('type');
         $limit = $request->get('limit', 10);
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $results = collect();
 
         switch($type) {

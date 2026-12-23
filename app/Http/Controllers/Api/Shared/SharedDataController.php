@@ -18,7 +18,7 @@ class SharedDataController extends Controller
      */
     public function clients(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $clients = $this->dataService->getAccessibleClients($user, $request->all());
 
         return response()->json([
@@ -33,7 +33,7 @@ class SharedDataController extends Controller
      */
     public function accounts(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $accounts = $this->dataService->getAccessibleAccounts($user, $request->all());
 
         return response()->json([
@@ -48,7 +48,7 @@ class SharedDataController extends Controller
      */
     public function transactions(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $transactions = $this->dataService->getAccessibleTransactions($user, $request->all());
 
         return response()->json([
@@ -63,7 +63,7 @@ class SharedDataController extends Controller
      */
     public function loans(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $loans = $this->dataService->getAccessibleLoans($user, $request->all());
 
         return response()->json([
@@ -78,7 +78,7 @@ class SharedDataController extends Controller
      */
     public function roleBasedStats()
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $stats = $this->dataService->getRoleBasedStatistics($user);
 
         return response()->json([
@@ -93,7 +93,7 @@ class SharedDataController extends Controller
      */
     public function searchOptions()
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         
         $options = [
             'agencies' => [],
@@ -156,7 +156,7 @@ class SharedDataController extends Controller
      */
     public function appConfig()
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         
         $config = [
             'user' => [
@@ -243,7 +243,7 @@ class SharedDataController extends Controller
             'limit' => 'nullable|integer|max:20'
         ]);
 
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $query = $request->get('query');
         $type = $request->get('type');
         $limit = $request->get('limit', 10);

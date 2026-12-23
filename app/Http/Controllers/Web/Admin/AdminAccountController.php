@@ -166,9 +166,9 @@ class AdminAccountController extends Controller
                     'account_type' => $request->account_type,
                     'status' => 'active', // Directement actif car les frais sont payés à la création
                     'activation_fee' => $activationFee,
-                    'created_by' => auth()->id(),
+                    'created_by' => \Illuminate\Support\Facades\Auth::id(),
                     'created_at' => now(),
-                    'activated_by' => auth()->id(),
+                    'activated_by' => \Illuminate\Support\Facades\Auth::id(),
                     'activated_at' => now(),
                     'balance' => 0, // Le solde reste à 0 car les frais vont dans les revenus
                 ]);
@@ -185,9 +185,9 @@ class AdminAccountController extends Controller
                     'payment_method' => 'cash',
                     'description' => ($request->account_type === 'savings' ? 'Frais d\'activation de compte d\'épargne' : 'Frais de carnet tontine'),
                     'status' => 'completed',
-                    'processed_by' => auth()->id(),
+                    'processed_by' => \Illuminate\Support\Facades\Auth::id(),
                     'cashier_session_id' => $this->getCurrentSessionId(),
-                    'agency_id' => auth()->user()->agency_id ?? $account->client->agency_id,
+                    'agency_id' => \Illuminate\Support\Facades\Auth::user()->agency_id ?? $account->client->agency_id,
                     'processed_at' => now(),
                     'transaction_date' => now(),
                 ]);
@@ -439,7 +439,7 @@ class AdminAccountController extends Controller
                     'status' => 'suspended',
                     'suspension_reason' => $request->reason,
                     'suspended_at' => now(),
-                    'suspended_by' => auth()->id(),
+                    'suspended_by' => \Illuminate\Support\Facades\Auth::id(),
                 ]);
 
                 return redirect()
@@ -472,7 +472,7 @@ class AdminAccountController extends Controller
                     'suspension_reason' => null,
                     'activation_fee' => $this->getActivationFee($account->account_type),
                     'activated_at' => now(),
-                    'activated_by' => auth()->id(),
+                    'activated_by' => \Illuminate\Support\Facades\Auth::id(),
                     'suspended_at' => null,
                     'suspended_by' => null,
                 ]);
@@ -528,7 +528,7 @@ class AdminAccountController extends Controller
         private function getCurrentSessionId()
         {
             // 1. Session ouverte directement pour l'utilisateur connecté
-            $sessionId = CashierSession::where('user_id', auth()->id())
+            $sessionId = CashierSession::where('user_id', \Illuminate\Support\Facades\Auth::id())
                 ->where('status', 'open')
                 ->value('id');
 
@@ -537,7 +537,7 @@ class AdminAccountController extends Controller
             }
 
             // 2. Si administrateur, rattacher à la session ouverte de l'agence ou la dernière session active
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             if ($user && in_array($user->role, ['administrateur_systeme', 'administrateur_reglementaire'])) {
                 $agencySession = CashierSession::where('status', 'open')
                     ->when($user->agency_id, fn($q) => $q->where('agency_id', $user->agency_id))
@@ -569,7 +569,7 @@ class AdminAccountController extends Controller
          */
         private function resolveAdminTransactionDate(Request $request): Carbon
         {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             if ($user && in_array($user->role, ['administrateur_systeme', 'administrateur_reglementaire']) && $request->filled('transaction_date')) {
                 return Carbon::parse($request->input('transaction_date') . ' ' . now()->format('H:i:s'));
             }
@@ -673,7 +673,7 @@ class AdminAccountController extends Controller
                 'type' => 'nullable|in:source,destination'
             ]);
 
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $query = $request->get('query');
             $excludeId = $request->get('exclude_account_id');
             $type = $request->get('type');
@@ -761,7 +761,7 @@ class AdminAccountController extends Controller
             try {
                 DB::beginTransaction();
 
-                $user = auth()->user();
+                $user = \Illuminate\Support\Facades\Auth::user();
 
                 // Récupérer les comptes
                 $sourceAccount = Account::with('client')->findOrFail($request->source_account_id);
@@ -887,7 +887,7 @@ class AdminAccountController extends Controller
          */
         public function transferHistory(Request $request)
         {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $query = Transaction::with(['account.client', 'relatedAccount.client', 'processedBy'])
                 ->whereIn('transaction_type', ['transfer_in', 'transfer_out'])
@@ -942,7 +942,7 @@ class AdminAccountController extends Controller
          */
         public function transferDetails($transactionId)
         {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $transaction = Transaction::with([
                 'account.client',
@@ -1189,9 +1189,9 @@ class AdminAccountController extends Controller
                     'recipient_phone' => $request->recipient_phone,
                     'recipient_id' => $request->recipient_id,
                     'status' => 'completed',
-                    'processed_by' => auth()->id(),
+                    'processed_by' => \Illuminate\Support\Facades\Auth::id(),
                     'cashier_session_id' => $this->getCurrentSessionId(),
-                    'agency_id' => auth()->user()->agency_id,
+                    'agency_id' => \Illuminate\Support\Facades\Auth::user()->agency_id,
                     'processed_at' => $this->resolveAdminTransactionDate($request),
                     'transaction_date' => $this->resolveAdminTransactionDate($request),
                 ]);
@@ -1209,7 +1209,7 @@ class AdminAccountController extends Controller
                         'status' => 'suspended',
                         'suspension_reason' => 'Compte vidé suite à un retrait total des fonds',
                         'suspended_at' => now(),
-                        'suspended_by' => auth()->id(),
+                        'suspended_by' => \Illuminate\Support\Facades\Auth::id(),
                     ]);
 
                     // Mettre à jour le cycle de tontine si applicable
@@ -1254,7 +1254,7 @@ class AdminAccountController extends Controller
          */
         public function withdrawalHistory(Request $request)
         {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $query = Transaction::with(['account.client', 'processedBy'])
                 ->where('transaction_type', 'withdrawal')
@@ -1430,7 +1430,7 @@ class AdminAccountController extends Controller
 
                 // â Vérifier la session de caisse
                 $sessionId = $this->getCurrentSessionId();
-                if (!$sessionId && !in_array(auth()->user()->role, ['administrateur_systeme', 'administrateur_reglementaire'])) {
+                if (!$sessionId && !in_array(\Illuminate\Support\Facades\Auth::user()->role, ['administrateur_systeme', 'administrateur_reglementaire'])) {
                     throw new \Exception('Vous devez avoir une session de caisse ouverte pour effectuer un dépôt.');
                 }
 
@@ -1560,9 +1560,9 @@ class AdminAccountController extends Controller
                         'payment_reference' => $paymentReference,
                         'description' => $description . ' (Multi-cycles: ' . implode(', ', array_column($cyclesAffected, 'cycle_number')) . ')',
                         'status' => 'completed',
-                        'processed_by' => auth()->id(),
+                        'processed_by' => \Illuminate\Support\Facades\Auth::id(),
                         'cashier_session_id' => $this->getCurrentSessionId(),
-                        'agency_id' => auth()->user()->agency_id,
+                        'agency_id' => \Illuminate\Support\Facades\Auth::user()->agency_id,
                         'processed_at' => $this->resolveAdminTransactionDate($request),
                         'transaction_date' => $this->resolveAdminTransactionDate($request),
                     ]);
@@ -1597,9 +1597,9 @@ class AdminAccountController extends Controller
                         'payment_reference' => $paymentReference,
                         'description' => $description,
                         'status' => 'completed',
-                        'processed_by' => auth()->id(),
+                        'processed_by' => \Illuminate\Support\Facades\Auth::id(),
                         'cashier_session_id' => $this->getCurrentSessionId(),
-                        'agency_id' => auth()->user()->agency_id,
+                        'agency_id' => \Illuminate\Support\Facades\Auth::user()->agency_id,
                         'processed_at' => $txDate,
                         'transaction_date' => $txDate,
                     ]);
@@ -1705,7 +1705,7 @@ class AdminAccountController extends Controller
          */
         public function depositHistory(Request $request)
         {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             $query = Transaction::with(['account.client', 'processedBy'])
                 ->whereIn('transaction_type', ['deposit', 'deposit'])
@@ -1784,7 +1784,7 @@ class AdminAccountController extends Controller
                 'query' => 'required|string|min:2',
             ]);
 
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $query = $request->get('query');
 
             // Construction de la requête avec filtres de permission
@@ -2023,8 +2023,8 @@ class AdminAccountController extends Controller
                     }
 
                     // Vérifier les permissions utilisateur
-                    if (auth()->user()->role !== 'administrateur_systeme') {
-                        if ($baseAccount->client->registered_by !== auth()->id()) {
+                    if (\Illuminate\Support\Facades\Auth::user()->role !== 'administrateur_systeme') {
+                        if ($baseAccount->client->registered_by !== \Illuminate\Support\Facades\Auth::id()) {
                             throw new \Exception('Vous n\'avez pas la permission d\'accéder à ce compte.');
                         }
                     }
@@ -2032,7 +2032,7 @@ class AdminAccountController extends Controller
 
                 // â Vérifier la session de caisse
                 $sessionId = $this->getCurrentSessionId();
-                if (!$sessionId && !in_array(auth()->user()->role, ['administrateur_systeme', 'administrateur_reglementaire'])) {
+                if (!$sessionId && !in_array(\Illuminate\Support\Facades\Auth::user()->role, ['administrateur_systeme', 'administrateur_reglementaire'])) {
                     throw new \Exception('Vous devez avoir une session de caisse ouverte pour effectuer un dépôt.');
                 }
 
@@ -2065,8 +2065,8 @@ class AdminAccountController extends Controller
                         'payment_reference' => $paymentReference,
                         'description' => "Remboursement prêt {$loan->loan_number} " . ($description ? " - ".$description : ""),
                         'status' => 'completed',
-                        'processed_by' => auth()->id(),
-                        'agency_id' => auth()->user()->agency_id ?? 1,
+                        'processed_by' => \Illuminate\Support\Facades\Auth::id(),
+                        'agency_id' => \Illuminate\Support\Facades\Auth::user()->agency_id ?? 1,
                         'cashier_session_id' => $sessionId,
                         'processed_at' => $txDate,
                         'transaction_date' => $txDate,
@@ -2101,7 +2101,7 @@ class AdminAccountController extends Controller
                             'payment_notes' => $description,
                             'paid_date' => now(),
                             'status' => $status,
-                            'processed_by' => auth()->id(),
+                            'processed_by' => \Illuminate\Support\Facades\Auth::id(),
                             'processed_at' => now(),
                         ]);
                     }
@@ -2119,7 +2119,7 @@ class AdminAccountController extends Controller
                             'payment_method' => $request->payment_method,
                             'payment_reference' => $transaction->payment_reference,
                             'payment_notes' => $description,
-                            'processed_by' => auth()->id(),
+                            'processed_by' => \Illuminate\Support\Facades\Auth::id(),
                             'status' => 'paid',
                             'processed_at' => now(),
                         ]);
@@ -2207,7 +2207,7 @@ class AdminAccountController extends Controller
                 'payment_reference' => $paymentReference,
                 'description' => $description,
                 'status' => 'completed',
-                'processed_by' => auth()->id(),
+                'processed_by' => \Illuminate\Support\Facades\Auth::id(),
                 'cashier_session_id' => $sessionId,
                 'processed_at' => $this->resolveAdminTransactionDate($request),
                 'transaction_date' => $this->resolveAdminTransactionDate($request),
@@ -2273,7 +2273,7 @@ class AdminAccountController extends Controller
                 'payment_reference' => $paymentReference,
                 'description' => $description . ' (Cycles: ' . implode(', ', array_column($cyclesAffected, 'cycle_number')) . ')',
                 'status' => 'completed',
-                'processed_by' => auth()->id(),
+                'processed_by' => \Illuminate\Support\Facades\Auth::id(),
                 'cashier_session_id' => $sessionId,
                 'processed_at' => $this->resolveAdminTransactionDate($request),
                 'transaction_date' => $this->resolveAdminTransactionDate($request),
@@ -2386,7 +2386,7 @@ class AdminAccountController extends Controller
                 'query' => 'required|string|min:2',
             ]);
 
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $query = $request->get('query');
 
             $accounts = Account::with([
@@ -2509,7 +2509,7 @@ class AdminAccountController extends Controller
                     'payment_reference' => $paymentReference,
                     'description' => $description,
                     'status' => 'completed',
-                    'processed_by' => auth()->id(),
+                    'processed_by' => \Illuminate\Support\Facades\Auth::id(),
                     'cashier_session_id' => $this->getCurrentSessionId(),
                     'processed_at' => $this->resolveAdminTransactionDate($request),
                     'transaction_date' => $this->resolveAdminTransactionDate($request),

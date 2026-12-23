@@ -55,15 +55,15 @@ class AdminActAsController extends Controller
             'user_id' => $originalUserId,
             'action' => 'STOP_IMPERSONATION',
             'entity_type' => 'user',
-            'entity_id' => auth()->id(),
+            'entity_id' => \Illuminate\Support\Facades\Auth::id(),
             'additional_data' => [
-                'impersonated_user' => auth()->user()->full_name,
-                'impersonated_role' => auth()->user()->role
+                'impersonated_user' => \Illuminate\Support\Facades\Auth::user()->full_name,
+                'impersonated_role' => \Illuminate\Support\Facades\Auth::user()->role
             ]
         ]);
 
         // Remettre l'utilisateur original
-        auth()->login($originalUser);
+        \Illuminate\Support\Facades\Auth::login($originalUser);
         session()->forget(['impersonating_original_user_id', 'impersonating_as']);
 
         return response()->json([
@@ -75,7 +75,7 @@ class AdminActAsController extends Controller
 
     private function startImpersonation($targetUser, $roleType)
     {
-        $originalUser = auth()->user();
+        $originalUser = \Illuminate\Support\Facades\Auth::user();
 
         // Sauvegarder l'utilisateur original en session
         session([
@@ -97,7 +97,7 @@ class AdminActAsController extends Controller
         ]);
 
         // Connecter en tant que l'utilisateur cible
-        auth()->login($targetUser);
+        \Illuminate\Support\Facades\Auth::login($targetUser);
 
         return response()->json([
             'success' => true,
@@ -110,7 +110,7 @@ class AdminActAsController extends Controller
 
     private function canImpersonate()
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         return in_array($user->role, ['administrateur_systeme', 'administrateur_reglementaire']);
     }
 }

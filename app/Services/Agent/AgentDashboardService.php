@@ -17,7 +17,7 @@ class AgentDashboardService
      */
     private function getAgentClientIds($agentId)
     {
-        $user = auth()->user() ?? \App\Models\User::find($agentId);
+        $user = \Illuminate\Support\Facades\Auth::user() ?? \App\Models\User::find($agentId);
         return Client::query()->where(function ($query) use ($user, $agentId) {
             if ($user && ($user->role === 'caissier' || $user->agency_id)) {
                 $query->where('agency_id', $user->agency_id)
@@ -181,7 +181,7 @@ class AgentDashboardService
      */
     public function getClientStats($agentId)
     {
-        $user = auth()->user() ?? \App\Models\User::find($agentId);
+        $user = \Illuminate\Support\Facades\Auth::user() ?? \App\Models\User::find($agentId);
         $clients = Client::query()->where(function ($query) use ($user, $agentId) {
             if ($user && ($user->role === 'caissier' || $user->agency_id)) {
                 $query->where('agency_id', $user->agency_id)

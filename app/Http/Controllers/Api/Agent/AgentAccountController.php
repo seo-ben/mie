@@ -22,7 +22,7 @@ class AgentAccountController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         // Récupérer les IDs des clients de l'agent
         $clientIds = Client::where('registered_by', $user->id)->pluck('id');
@@ -99,7 +99,7 @@ class AgentAccountController extends Controller
         try {
             DB::beginTransaction();
 
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             // Vérifier que le client appartient au périmètre de l'utilisateur (agence pour caissier, portefeuille pour agent)
             $clientQuery = Client::where('id', $clientId);
@@ -243,7 +243,7 @@ class AgentAccountController extends Controller
 
             Log::error('Erreur création compte tontine', [
                 'client_id' => $clientId,
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'error' => $e->getMessage()
             ]);
 
@@ -262,7 +262,7 @@ class AgentAccountController extends Controller
     public function show(int $accountId): JsonResponse
     {
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $clientIds = $user->role === 'caissier'
                 ? Client::where('agency_id', $user->agency_id)->pluck('id')
                 : Client::where('registered_by', $user->id)->pluck('id');
@@ -312,7 +312,7 @@ class AgentAccountController extends Controller
         } catch (\Exception $e) {
             Log::error('Erreur récupération compte', [
                 'account_id' => $accountId,
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'error' => $e->getMessage()
             ]);
 
@@ -343,7 +343,7 @@ class AgentAccountController extends Controller
         try {
             DB::beginTransaction();
 
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $clientIds = Client::where('registered_by', $user->id)->pluck('id');
 
             $account = Account::with(['tontineAccount'])
@@ -423,7 +423,7 @@ class AgentAccountController extends Controller
 
             Log::error('Erreur activation compte', [
                 'account_id' => $accountId,
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'error' => $e->getMessage()
             ]);
 
@@ -458,7 +458,7 @@ class AgentAccountController extends Controller
         try {
             DB::beginTransaction();
 
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $clientIds = Client::where('registered_by', $user->id)->pluck('id');
 
             $account = Account::with([
@@ -579,7 +579,7 @@ class AgentAccountController extends Controller
 
             Log::error('Erreur dépôt tontine', [
                 'account_id' => $accountId,
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'error' => $e->getMessage()
             ]);
 
@@ -598,7 +598,7 @@ class AgentAccountController extends Controller
     public function transactions(int $accountId, Request $request): JsonResponse
     {
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $clientIds = $user->role === 'caissier'
                 ? Client::where('agency_id', $user->agency_id)->pluck('id')
                 : Client::where('registered_by', $user->id)->pluck('id');
@@ -650,7 +650,7 @@ class AgentAccountController extends Controller
         } catch (\Exception $e) {
             Log::error('Erreur récupération transactions', [
                 'account_id' => $accountId,
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'error' => $e->getMessage()
             ]);
 
@@ -680,7 +680,7 @@ class AgentAccountController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             // SÉCURITÉ COMPTABLE : Vérifier que le caissier a une session de caisse OUVERTE
             $activeSession = CashierSession::where('user_id', $user->id)
@@ -770,7 +770,7 @@ class AgentAccountController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
 
             // SÉCURITÉ SESSION DE CAISSE (pour les caissiers)
             $activeSession = CashierSession::where('user_id', $user->id)
@@ -922,7 +922,7 @@ class AgentAccountController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $query = $validated['query'];
 
             $clientIds = $user->role === 'caissier'
@@ -984,7 +984,7 @@ class AgentAccountController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $query = $validated['query'];
 
             $clientIds = $user->role === 'caissier'
@@ -1023,7 +1023,7 @@ class AgentAccountController extends Controller
         } catch (\Exception $e) {
             Log::error('Erreur recherche comptes', [
                 'query' => $validated['query'] ?? null,
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'error' => $e->getMessage()
             ]);
 
@@ -1039,7 +1039,7 @@ class AgentAccountController extends Controller
     public function dashboard(): JsonResponse
     {
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $clientIds = Client::where('registered_by', $user->id)->pluck('id');
 
             $stats = [
@@ -1097,7 +1097,7 @@ class AgentAccountController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Erreur récupération statistiques dashboard', [
-                'user_id' => auth()->id(),
+                'user_id' => \Illuminate\Support\Facades\Auth::id(),
                 'error' => $e->getMessage()
             ]);
 

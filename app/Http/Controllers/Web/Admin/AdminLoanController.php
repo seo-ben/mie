@@ -22,7 +22,7 @@ class AdminLoanController extends Controller
      */
     public function index(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         $query = Loan::with(['client', 'approvedBy', 'disbursedBy']);
 
@@ -175,7 +175,7 @@ class AdminLoanController extends Controller
                 'risk_level' => $riskLevel,
                 'eligibility_score' => $eligibilityScore,
                 'application_date' => now(),
-                'submitted_by' => auth()->id(),
+                'submitted_by' => \Illuminate\Support\Facades\Auth::id(),
             ]);
 
             // Enregistrer la transaction des frais de dossier si perçus
@@ -192,8 +192,8 @@ class AdminLoanController extends Controller
                     'payment_method' => 'cash',
                     'description' => "Frais d'étude et montage dossier de prêt {$loan->loan_number}",
                     'status' => 'completed',
-                    'processed_by' => auth()->id(),
-                    'agency_id' => auth()->user()->agency_id ?? $client->agency_id,
+                    'processed_by' => \Illuminate\Support\Facades\Auth::id(),
+                    'agency_id' => \Illuminate\Support\Facades\Auth::user()->agency_id ?? $client->agency_id,
                     'processed_at' => now(),
                     'transaction_date' => now(),
                 ]);
@@ -363,9 +363,9 @@ class AdminLoanController extends Controller
                 'outstanding_principal' => $request->approved_amount,
                 'outstanding_interest' => $totalAmountDue - $request->approved_amount,
                 'approval_notes' => $request->approval_notes,
-                'approved_by' => auth()->id(),
+                'approved_by' => \Illuminate\Support\Facades\Auth::id(),
                 'approved_at' => now(),
-                'reviewed_by' => auth()->id(),
+                'reviewed_by' => \Illuminate\Support\Facades\Auth::id(),
             ]);
 
             DB::commit();
@@ -420,7 +420,7 @@ class AdminLoanController extends Controller
             $loan->update([
                 'status' => 'rejected',
                 'rejection_reason' => $request->rejection_reason,
-                'reviewed_by' => auth()->id(),
+                'reviewed_by' => \Illuminate\Support\Facades\Auth::id(),
             ]);
 
             DB::commit();
@@ -481,7 +481,7 @@ class AdminLoanController extends Controller
                 'disbursement_method' => $request->disbursement_method,
                 'disbursement_reference' => $request->disbursement_reference,
                 'disbursement_notes' => $request->disbursement_notes,
-                'disbursed_by' => auth()->id(),
+                'disbursed_by' => \Illuminate\Support\Facades\Auth::id(),
                 'disbursed_at' => $disbursementDate,
                 'first_payment_date' => $firstPaymentDate,
                 'maturity_date' => $maturityDate,
@@ -508,8 +508,8 @@ class AdminLoanController extends Controller
                 'payment_reference' => $request->disbursement_reference,
                 'description' => "Décaissement prêt {$loan->loan_number}",
                 'status' => 'completed',
-                'processed_by' => auth()->id(),
-                'agency_id' => auth()->user()->agency_id ?? 1, // Fallback agence
+                'processed_by' => \Illuminate\Support\Facades\Auth::id(),
+                'agency_id' => \Illuminate\Support\Facades\Auth::user()->agency_id ?? 1, // Fallback agence
                 'processed_at' => now(),
                 'transaction_date' => $disbursementDate,
             ]);
@@ -551,7 +551,7 @@ class AdminLoanController extends Controller
 
             $paidAmount = $request->paid_amount;
             $remainingToDistribute = $paidAmount;
-            $user = auth()->id();
+            $user = \Illuminate\Support\Facades\Auth::id();
             
             // Transaction Globale
             $transaction = Transaction::create([
@@ -564,7 +564,7 @@ class AdminLoanController extends Controller
                 'description' => "Remboursement prêt {$loan->loan_number} " . ($request->payment_notes ? " - ".$request->payment_notes : ""),
                 'status' => 'completed',
                 'processed_by' => $user,
-                'agency_id' => auth()->user()->agency_id ?? 1,
+                'agency_id' => \Illuminate\Support\Facades\Auth::user()->agency_id ?? 1,
                 'processed_at' => now(),
                 'transaction_date' => now(),
             ]);
@@ -669,7 +669,7 @@ class AdminLoanController extends Controller
      */
     public function report(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         // Déterminer la période
         $period = $request->get('period', '30days');

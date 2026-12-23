@@ -20,7 +20,7 @@ class ManagerKYCController extends Controller
      */
     public function pending(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         $pendingKYC = Client::where('agency_id', $user->agency_id)
             ->where('kyc_status', 'pending')
@@ -44,7 +44,7 @@ class ManagerKYCController extends Controller
      */
     public function show($clientId)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         $client = Client::where('agency_id', $user->agency_id)
             ->with(['documents', 'registeredBy', 'accounts'])
@@ -73,7 +73,7 @@ class ManagerKYCController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $client = Client::where('agency_id', $user->agency_id)->findOrFail($clientId);
 
             $result = $this->kycService->approveKYC(
@@ -109,7 +109,7 @@ class ManagerKYCController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $client = Client::where('agency_id', $user->agency_id)->findOrFail($clientId);
 
             $result = $this->kycService->rejectKYC(
@@ -147,7 +147,7 @@ class ManagerKYCController extends Controller
         ]);
 
         try {
-            $user = auth()->user();
+            $user = \Illuminate\Support\Facades\Auth::user();
             $client = Client::where('agency_id', $user->agency_id)->findOrFail($clientId);
 
             $result = $this->kycService->requestAdditionalInfo(
@@ -178,7 +178,7 @@ class ManagerKYCController extends Controller
      */
     public function statistics(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $period = $request->get('period', '30d');
 
         $stats = $this->kycService->getKYCStatistics($user->agency_id, $period);
@@ -195,7 +195,7 @@ class ManagerKYCController extends Controller
      */
     public function roleBasedStats()
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $stats = $this->dataService->getRoleBasedStatistics($user);
 
         return response()->json([
@@ -210,7 +210,7 @@ class ManagerKYCController extends Controller
      */
     public function searchOptions()
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         $options = [
             'agencies' => [],
@@ -273,7 +273,7 @@ class ManagerKYCController extends Controller
      */
     public function appConfig()
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
 
         $config = [
             'user' => [

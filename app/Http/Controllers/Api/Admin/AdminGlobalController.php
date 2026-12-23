@@ -74,12 +74,12 @@ class AdminGlobalController extends Controller
         $client->update([
             'kyc_status' => 'approved',
             'kyc_approved_at' => now(),
-            'kyc_approved_by' => auth()->id()
+            'kyc_approved_by' => \Illuminate\Support\Facades\Auth::id()
         ]);
 
         // Log de l'action admin
         \App\Models\AuditLog::create([
-            'user_id' => auth()->id(),
+            'user_id' => \Illuminate\Support\Facades\Auth::id(),
             'action' => 'FORCE_KYC_APPROVAL',
             'entity_type' => 'client',
             'entity_id' => $clientId,
@@ -136,7 +136,7 @@ class AdminGlobalController extends Controller
             $loanId, 
             $request->get('approved_amount'),
             $request->get('reason'),
-            auth()->id()
+            \Illuminate\Support\Facades\Auth::id()
         );
 
         return response()->json([
@@ -163,7 +163,7 @@ class AdminGlobalController extends Controller
         $result = $this->globalService->reverseTransaction(
             $transactionId,
             $request->get('reason'),
-            auth()->id()
+            \Illuminate\Support\Facades\Auth::id()
         );
 
         return response()->json([

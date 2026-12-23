@@ -19,7 +19,7 @@ class ManagerDashboardController extends Controller
      */
     public function index(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $agencyId = $user->agency_id;
         $period = $request->get('period', '30d');
         
@@ -128,7 +128,7 @@ class ManagerDashboardController extends Controller
      */
     public function kpis(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $agencyId = $user->agency_id;
         
         $kpis = [
@@ -152,7 +152,7 @@ class ManagerDashboardController extends Controller
      */
     public function trends(Request $request)
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $agencyId = $user->agency_id;
         $period = $request->get('period', '6m');
         
@@ -198,7 +198,7 @@ class ManagerDashboardController extends Controller
      */
     public function alerts()
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $agencyId = $user->agency_id;
         
         $alerts = [
@@ -251,7 +251,7 @@ class ManagerDashboardController extends Controller
      */
     public function teamSummary()
     {
-        $user = auth()->user();
+        $user = \Illuminate\Support\Facades\Auth::user();
         $agencyId = $user->agency_id;
         
         $agents = User::where('agency_id', $agencyId)

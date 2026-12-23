@@ -31,11 +31,11 @@ class RoleMiddleware
      */
     public function handle(Request $request, Closure $next, string ...$roles)
     {
-        if (!auth()->check()) {
+        if (!\Illuminate\Support\Facades\Auth::check()) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
-        $userRole = auth()->user()->role;
+        $userRole = \Illuminate\Support\Facades\Auth::user()->role;
 
         // Vérifie si l'utilisateur a le rôle requis ou un rôle supérieur
         foreach ($roles as $requiredRole) {
