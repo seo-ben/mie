@@ -92,76 +92,68 @@
                 <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Aucun compte actif avec solde détecté</p>
             </div>
 
-            <!-- TERMINAL DE DÉCAISSEMENT (Modal) -->
-            <div id="withdrawalFormContainer" onclick="if(event.target === this) closeWithdrawalModal()" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm overflow-y-auto p-4 md:p-8 flex items-start md:items-center justify-center">
-                <div class="w-full max-w-4xl my-auto space-y-4">
-                <div id="accountInfoCard"></div>
-
-                <div class="bank-card overflow-hidden shadow-2xl border-rose-100">
-                    <div class="px-8 py-5 bg-slate-900 flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 rounded-xl bg-rose-500 flex items-center justify-center text-white text-lg ring-4 ring-rose-500/20">
-                                <i class="fas fa-outdent"></i>
+            <!-- TERMINAL DE DÉCAISSEMENT (Modal Parfait) -->
+            <div id="withdrawalFormContainer" onclick="if(event.target === this) closeWithdrawalModal()" class="fixed inset-0 z-[60] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+                <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+                    <!-- En-tête Fixe du Modal -->
+                    <div class="shrink-0 px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-rose-500 flex items-center justify-center text-white text-base shrink-0 shadow-lg shadow-rose-500/30">
+                                <i class="fas fa-money-bill-transfer"></i>
                             </div>
-                            <div>
-                                <h3 class="text-xs font-black text-white uppercase tracking-widest leading-none mb-1">Terminal de Décaissement</h3>
-                                <p class="text-[9px] font-bold text-white/50 uppercase">Type d'opération : Retrait Immédiat</p>
-                            </div>
+                            <div id="accountInfoCard" class="min-w-0"></div>
                         </div>
-                        <button type="button" onclick="closeWithdrawalModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition" title="Fermer">
-                            <i class="fas fa-times"></i>
+                        <button type="button" onclick="closeWithdrawalModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-rose-500 text-white flex items-center justify-center transition shrink-0" title="Fermer">
+                            <i class="fas fa-times text-sm"></i>
                         </button>
                     </div>
 
-                    <form id="withdrawalForm" class="p-8 space-y-8">
+                    <form id="withdrawalForm" class="flex flex-col flex-1 min-h-0">
                         @csrf
                         <input type="hidden" id="accountId" name="account_id">
 
-                        <div class="space-y-10">
-                            <!-- Matrice de Volume -->
-                            <div class="space-y-4">
-                                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center justify-between">
-                                    <span>Volume du Retrait (XOF)</span>
-                                    <span class="text-rose-600 flex items-center gap-1"><i class="fas fa-lock text-[8px]"></i> Plafonné au Solde Live</span>
-                                </label>
-                                <div class="relative">
-                                    <input type="number" name="amount" id="amount" class="w-full bg-slate-50 border-2 border-slate-300 rounded-2xl px-6 py-5 text-4xl font-black text-slate-900 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none transition-all placeholder:text-slate-200" placeholder="0" min="100" step="any" required>
-                                    <span class="absolute right-6 top-1/2 -translate-y-1/2 font-black text-slate-300">XOF</span>
+                        <!-- Corps Défilable Compact -->
+                        <div class="flex-1 overflow-y-auto p-6 space-y-5">
+                            <!-- Montant du Retrait -->
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <label class="text-[10px] font-black text-slate-600 uppercase tracking-widest">Volume du Retrait (XOF) *</label>
+                                    <div id="amountHint" class="text-right"></div>
                                 </div>
-                                
-                                <!-- Boutons de Saisie Rapide -->
-                                <div class="flex flex-wrap gap-2 px-1">
-                               
-                                    <button type="button" onclick="setMaxAmount()" class="px-4 py-2 bg-rose-600 border border-rose-600 rounded-xl text-[10px] font-black text-white hover:bg-rose-700 transition-all shadow-sm">
-                                        MAXIMUM NET
+                                <div class="flex items-stretch gap-3">
+                                    <div class="relative flex-1 flex items-center bg-slate-50 border-2 border-slate-200 focus-within:border-rose-500 focus-within:bg-white rounded-2xl transition-all overflow-hidden">
+                                        <input type="number" name="amount" id="amount" class="w-full bg-transparent px-5 py-3 text-2xl font-black text-slate-900 outline-none placeholder:text-slate-300" placeholder="0" min="100" step="any" required>
+                                        <span class="px-4 py-2 text-xs font-black text-slate-400 uppercase border-l border-slate-200 bg-slate-100/70 shrink-0">XOF</span>
+                                    </div>
+                                    <button type="button" onclick="setMaxAmount()" class="px-4 py-3 bg-rose-600 hover:bg-rose-700 rounded-2xl text-[10px] font-black text-white uppercase tracking-wider transition-all shadow-md shadow-rose-500/20 shrink-0">
+                                        Maximum Net
                                     </button>
                                 </div>
-
-                                <div id="amountHint" class="px-2"></div>
+                                <p id="amountError" class="hidden text-[10px] font-black text-rose-600 uppercase"></p>
                             </div>
 
-                            <!-- Matrice des Canaux de Décaissement -->
-                            <div class="space-y-4">
-                                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Mode de Remise des Fonds</label>
-                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Mode de Remise -->
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-black text-slate-600 uppercase tracking-widest">Mode de Remise des Fonds</label>
+                                <div class="grid grid-cols-3 gap-3">
                                     @foreach([
-                                        ['value' => 'cash', 'icon' => 'money-bill-1', 'color' => 'emerald', 'label' => 'Espèces Guichet', 'desc' => 'Remise Physique'],
-                                        ['value' => 'mobile_money', 'icon' => 'mobile-retro', 'color' => 'blue', 'label' => 'Sortie Mobile', 'desc' => 'Canal Numérique'],
-                                        ['value' => 'bank_transfer', 'icon' => 'building-columns', 'color' => 'purple', 'label' => 'Transfert Tierce', 'desc' => 'Système Bancaire']
+                                        ['value' => 'cash', 'icon' => 'money-bill-1', 'color' => 'emerald', 'label' => 'Espèces', 'desc' => 'Guichet'],
+                                        ['value' => 'mobile_money', 'icon' => 'mobile-retro', 'color' => 'blue', 'label' => 'Mobile Money', 'desc' => 'TMoney / Flooz'],
+                                        ['value' => 'bank_transfer', 'icon' => 'building-columns', 'color' => 'purple', 'label' => 'Virement', 'desc' => 'Bancaire']
                                     ] as $method)
-                                    <label class="bank-card !p-5 cursor-pointer relative group border-slate-100 hover:border-{{ $method['color'] }}-400 transition-all">
+                                    <label class="bank-card !p-3 cursor-pointer relative group border-slate-200 hover:border-{{ $method['color'] }}-400 transition-all">
                                         <input type="radio" name="payment_method" value="{{ $method['value'] }}" class="sr-only payment-method-radio" {{ $loop->first ? 'checked' : '' }} required>
-                                        <div class="flex items-center gap-4">
-                                            <div class="w-12 h-12 rounded-xl bg-{{ $method['color'] }}-50 flex items-center justify-center text-{{ $method['color'] }}-600 border border-{{ $method['color'] }}-100 group-hover:scale-110 transition-transform">
-                                                <i class="fas fa-{{ $method['icon'] }} text-lg"></i>
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-9 h-9 rounded-lg bg-{{ $method['color'] }}-50 flex items-center justify-center text-{{ $method['color'] }}-600 border border-{{ $method['color'] }}-100 shrink-0">
+                                                <i class="fas fa-{{ $method['icon'] }} text-sm"></i>
                                             </div>
-                                            <div>
-                                                <p class="text-[11px] font-black text-slate-800 uppercase leading-none">{{ $method['label'] }}</p>
-                                                <p class="text-[9px] font-bold text-slate-400 uppercase mt-1.5">{{ $method['desc'] }}</p>
+                                            <div class="min-w-0">
+                                                <p class="text-[10px] font-black text-slate-800 uppercase leading-tight truncate">{{ $method['label'] }}</p>
+                                                <p class="text-[8px] font-bold text-slate-400 uppercase truncate">{{ $method['desc'] }}</p>
                                             </div>
                                         </div>
-                                        <div class="absolute top-3 right-3 hidden check-icon">
-                                            <i class="fas fa-circle-check text-{{ $method['color'] }}-500 text-sm"></i>
+                                        <div class="absolute top-2 right-2 hidden check-icon">
+                                            <i class="fas fa-circle-check text-{{ $method['color'] }}-500 text-xs"></i>
                                         </div>
                                     </label>
                                     @endforeach
@@ -169,75 +161,64 @@
                             </div>
 
                             <!-- Opérateurs Mobiles (Conditionnel) -->
-                            <div id="mobile-money-operator-field" class="hidden transition-all duration-300 space-y-4">
-                                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Protocole d'Envoi Numérique</label>
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div id="mobile-money-operator-field" class="hidden space-y-2">
+                                <label class="text-[10px] font-black text-slate-600 uppercase tracking-widest">Opérateur Mobile Money</label>
+                                <div class="grid grid-cols-2 gap-3">
                                     @foreach([
-                                        ['value' => 'tmoney', 'color' => 'rose', 'letter' => 'T', 'name' => 'Canal TMoney', 'provider' => 'Infrastructure Togocom'],
-                                        ['value' => 'flooz', 'color' => 'orange', 'letter' => 'F', 'name' => 'Canal Flooz', 'provider' => 'Infrastructure Moov']
+                                        ['value' => 'tmoney', 'color' => 'rose', 'letter' => 'T', 'name' => 'TMoney', 'provider' => 'Togocom'],
+                                        ['value' => 'flooz', 'color' => 'orange', 'letter' => 'F', 'name' => 'Flooz', 'provider' => 'Moov Africa']
                                     ] as $operator)
-                                    <label class="bank-card !p-5 cursor-pointer relative group border-slate-100 hover:border-{{ $operator['color'] }}-400 transition-all">
+                                    <label class="bank-card !p-3 cursor-pointer relative group border-slate-200 hover:border-{{ $operator['color'] }}-400 transition-all">
                                         <input type="radio" name="mobile_money_operator" value="{{ $operator['value'] }}" class="sr-only operator-radio">
-                                        <div class="flex items-center gap-4">
-                                            <div class="w-12 h-12 rounded-xl bg-{{ $operator['color'] }}-50 flex items-center justify-center text-{{ $operator['color'] }}-600 border border-{{ $operator['color'] }}-100 group-hover:rotate-6 transition-transform">
-                                                <span class="font-black text-lg">{{ $operator['letter'] }}</span>
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-8 h-8 rounded-lg bg-{{ $operator['color'] }}-50 flex items-center justify-center text-{{ $operator['color'] }}-600 font-black text-sm border border-{{ $operator['color'] }}-100">
+                                                {{ $operator['letter'] }}
                                             </div>
                                             <div>
-                                                <p class="text-[11px] font-black text-slate-800 uppercase leading-none">{{ $operator['name'] }}</p>
-                                                <p class="text-[9px] font-bold text-slate-400 uppercase mt-1.5">{{ $operator['provider'] }}</p>
+                                                <p class="text-[10px] font-black text-slate-800 uppercase">{{ $operator['name'] }}</p>
+                                                <p class="text-[8px] font-bold text-slate-400 uppercase">{{ $operator['provider'] }}</p>
                                             </div>
                                         </div>
-                                        <div class="absolute top-3 right-3 hidden operator-check-icon">
-                                            <i class="fas fa-circle-check text-{{ $operator['color'] }}-500 text-sm"></i>
+                                        <div class="absolute top-2 right-2 hidden operator-check-icon">
+                                            <i class="fas fa-circle-check text-{{ $operator['color'] }}-500 text-xs"></i>
                                         </div>
                                     </label>
                                     @endforeach
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                                <div class="space-y-2">
-                                    <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Date de l'Opération (Admin)</label>
-                                    <input type="date" name="transaction_date" class="bank-input text-xs font-bold" value="{{ date('Y-m-d') }}">
+                            <!-- Date, Référence & Mémo -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div class="space-y-1">
+                                    <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest">Date (Admin)</label>
+                                    <input type="date" name="transaction_date" class="bank-input !py-2 text-xs font-bold" value="{{ date('Y-m-d') }}">
                                 </div>
-                                <div class="space-y-2">
-                                    <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Référence Externe</label>
-                                    <input type="text" name="payment_reference" class="bank-input text-xs font-bold" placeholder="REF-RETRAIT-XXXX">
+                                <div class="space-y-1">
+                                    <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest">Référence Externe</label>
+                                    <input type="text" name="payment_reference" class="bank-input !py-2 text-xs font-bold" placeholder="REF-RETRAIT-XXXX">
                                 </div>
-                                <div class="space-y-2">
-                                    <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Mémo Opérationnel</label>
-                                    <input type="text" name="description" class="bank-input text-xs font-bold" placeholder="Justification du décaissement...">
+                                <div class="space-y-1">
+                                    <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest">Mémo</label>
+                                    <input type="text" name="description" class="bank-input !py-2 text-xs font-bold" placeholder="Justification...">
                                 </div>
                             </div>
 
-                            <!-- Récapitulatif de Sortie -->
-                            <div class="p-8 bg-rose-950 rounded-3xl text-white space-y-6 relative overflow-hidden shadow-2xl">
-                                <div class="absolute top-0 right-0 w-32 h-32 bg-rose-500 opacity-10 rounded-full -mr-16 -mt-16 blur-2xl"></div>
-                                <div class="flex items-center justify-between border-b border-white/10 pb-4">
-                                    <h4 class="text-[10px] font-black uppercase tracking-[0.2em] text-white/50">Audit Final du Décaissement</h4>
-                                    <div class="flex gap-1.5">
-                                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse delay-75"></span>
-                                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse delay-150"></span>
-                                    </div>
-                                </div>
-                                <div id="recapContent" class="space-y-4">
-                                    <!-- Contenu du Recaps Dynamique -->
-                                </div>
+                            <!-- Récapitulatif Compact -->
+                            <div class="p-4 bg-slate-900 rounded-2xl text-white">
+                                <div id="recapContent"></div>
                             </div>
                         </div>
 
-                        <!-- Contrôles d'Action -->
-                        <div class="flex items-center gap-4 pt-6">
-                            <button type="submit" id="submitBtn" class="flex-1 btn-bank btn-bank-danger !py-5 text-sm uppercase font-black shadow-2xl shadow-rose-500/20 active:scale-95 transition-all">
-                                <i class="fas fa-unlock-keyhole mr-2"></i> Valider & Débloquer les Fonds
+                        <!-- Pied Fixe du Modal : Boutons Toujours Visibles -->
+                        <div class="shrink-0 px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+                            <button type="button" onclick="closeWithdrawalModal()" class="px-6 py-3 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-black uppercase tracking-wider transition">
+                                <i class="fas fa-times mr-1.5"></i> Annuler
                             </button>
-                            <button type="button" onclick="closeWithdrawalModal()" class="btn-bank btn-bank-outline !py-5 px-10 text-xs uppercase font-black">
-                                <i class="fas fa-ban mr-1 text-[10px]"></i> Annuler
+                            <button type="submit" id="submitBtn" class="flex-1 sm:flex-none px-8 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-rose-500/30 active:scale-95 transition-all">
+                                <i class="fas fa-unlock-keyhole mr-2"></i> Valider & Débloquer les Fonds
                             </button>
                         </div>
                     </form>
-                </div>
                 </div>
             </div>
         </div>
@@ -434,29 +415,21 @@
         document.getElementById('withdrawalForm').action = acc.withdrawal_url;
 
         const summary = document.getElementById('accountInfoCard');
+        const netEst = (() => {
+            if (acc.account_type !== 'tontine') return formatCurrency(acc.balance);
+            const mise = acc.tontine ? acc.tontine.tontine_amount : 0;
+            const freq = acc.tontine ? acc.tontine.payment_frequency : 'daily';
+            const estNbCycles = Math.ceil((acc.balance / (mise || 1)) / (freq === 'daily' ? 31 : 52)) || 1;
+            return formatCurrency(Math.max(0, acc.balance - (estNbCycles * (mise || 0))));
+        })();
+
         summary.innerHTML = `
-            <div class="bank-card !bg-white p-6 flex items-center justify-between animate-fade-in shadow-2xl border-rose-200">
-                <div class="flex items-center gap-5">
-                    <div class="w-16 h-16 bg-rose-50 rounded-2xl flex items-center justify-center text-rose-600 border border-rose-100 shadow-inner">
-                        <i class="fas ${acc.account_type === 'savings' ? 'fa-vault' : 'fa-rotate'} text-2xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Source du Décaissement</p>
-                        <h4 class="text-xl font-black text-slate-900 leading-none mt-2">${acc.client.name}</h4>
-                        <p class="text-[10px] font-mono text-rose-600 font-bold mt-2 uppercase tracking-widest">${acc.account_number} • ${acc.client.client_number}</p>
-                    </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h4 class="text-sm font-black text-white leading-tight truncate">${acc.client.name}</h4>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-black uppercase">Net estimé : ${netEst}</span>
                 </div>
-                <div class="text-right">
-                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Net Théorique (Fin de Tontine)</p>
-                    <p class="text-3xl font-black text-emerald-600 font-numeric leading-none mt-2" id="theoretical-net">
-                        ${(() => {
-                            const mise = acc.tontine ? acc.tontine.tontine_amount : 0;
-                            const freq = acc.tontine ? acc.tontine.payment_frequency : 'daily';
-                            const estNbCycles = Math.ceil((acc.balance / (mise || 1)) / (freq === 'daily' ? 31 : 52)) || 1;
-                            return formatCurrency(Math.max(0, acc.balance - (estNbCycles * (mise || 0))));
-                        })()}
-                    </p>
-                </div>
+                <p class="text-[10px] font-mono text-white/60 font-bold mt-0.5 uppercase tracking-wider truncate">${acc.account_number} • ${acc.client.client_number} • Solde : ${formatCurrency(acc.balance)}</p>
             </div>
         `;
 
@@ -514,45 +487,18 @@
             }
 
             recap.innerHTML = `
-                <div class="space-y-6 animate-fade-in">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <span class="text-white/40 text-[9px] font-black uppercase tracking-widest block mb-1">Détails des Frais Cumulés</span>
-                            <div class="flex gap-1.5 mt-2">
-                                ${cyclesHtml}
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-rose-400 text-[10px] font-black uppercase tracking-widest block">${feeLabel}</span>
-                            <span class="font-numeric font-black text-rose-400 text-xl">- ${formatCurrency(feeAmount)}</span>
-                        </div>
+                <div class="grid grid-cols-3 gap-4 items-center text-xs">
+                    <div>
+                        <span class="text-white/50 text-[9px] font-black uppercase block">Frais (${nbCommissions} ${cycleName})</span>
+                        <span class="font-numeric font-black text-rose-400 text-sm">- ${formatCurrency(feeAmount)}</span>
                     </div>
-
-                    <div class="py-6 border-y border-white/5">
-                        <div class="flex justify-between items-center mb-4">
-                            <span class="text-white/40 text-[11px] font-bold uppercase tracking-widest">Total Débité du Compte</span>
-                            <span class="font-numeric font-black text-white text-xl">${formatCurrency(amount + feeAmount)}</span>
-                        </div>
-                        <div class="p-6 bg-white/5 rounded-2xl border border-white/10 ring-1 ring-white/5">
-                            <div class="flex justify-between items-center">
-                                <div>
-                                    <span class="text-emerald-400 text-[11px] font-black uppercase tracking-[0.2em] block mb-1">Montant Net à Remettre</span>
-                                    <p class="text-[9px] text-white/30 font-bold uppercase italic">Fonds à décaisser physiquement pour le client</p>
-                                </div>
-                                <span class="font-numeric font-black text-emerald-400 text-4xl drop-shadow-sm">${formatCurrency(amount)}</span>
-                            </div>
-                        </div>
+                    <div>
+                        <span class="text-white/50 text-[9px] font-black uppercase block">Total Débité</span>
+                        <span class="font-numeric font-black text-white text-sm">${formatCurrency(amount + feeAmount)}</span>
                     </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <span class="text-white/40 text-[9px] font-black uppercase tracking-widest block mb-1">Mode de Remise</span>
-                            <span class="font-black text-white uppercase text-[10px] px-2 py-1 bg-white/5 rounded border border-white/10 italic">${method ? method.replace('_', ' ') : '-'}</span>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-white/40 text-[9px] font-black uppercase tracking-widest block mb-1">Solde Post-Retrait</span>
-                            <span class="font-numeric font-black text-white text-sm">${formatCurrency(selectedAccount.balance - (amount + feeAmount))}</span>
-                        </div>
+                    <div class="text-right">
+                        <span class="text-emerald-400 text-[9px] font-black uppercase block">Net à Remettre</span>
+                        <span class="font-numeric font-black text-emerald-400 text-lg">${formatCurrency(amount)}</span>
                     </div>
                 </div>
             `;
@@ -562,22 +508,18 @@
             feeLabel = `Frais de Retrait (${config.percent}% + ${config.fixed}F)`;
 
             recap.innerHTML = `
-                <div class="space-y-6 animate-fade-in">
-                    <div class="flex justify-between items-center">
-                        <span class="text-white/40 text-[10px] font-black uppercase tracking-widest">Capital Brut</span>
-                        <span class="font-numeric font-black text-white text-xl">${formatCurrency(amount + feeAmount)}</span>
+                <div class="grid grid-cols-3 gap-4 items-center text-xs">
+                    <div>
+                        <span class="text-white/50 text-[9px] font-black uppercase block">${feeLabel}</span>
+                        <span class="font-numeric font-black text-rose-400 text-sm">- ${formatCurrency(feeAmount)}</span>
                     </div>
-                    <div class="flex justify-between items-center pb-6 border-b border-white/5">
-                        <span class="text-rose-400 text-[10px] font-black uppercase tracking-widest">${feeLabel}</span>
-                        <span class="font-numeric font-black text-rose-400 text-base">- ${formatCurrency(feeAmount)}</span>
+                    <div>
+                        <span class="text-white/50 text-[9px] font-black uppercase block">Total Débité</span>
+                        <span class="font-numeric font-black text-white text-sm">${formatCurrency(amount + feeAmount)}</span>
                     </div>
-                    <div class="p-6 bg-white/5 rounded-2xl border border-white/10">
-                        <div class="flex justify-between items-center">
-                            <div>
-                                <span class="text-emerald-400 text-[11px] font-black uppercase tracking-[0.2em] block mb-1">Montant Net Client</span>
-                            </div>
-                            <span class="font-numeric font-black text-emerald-400 text-4xl">${formatCurrency(amount)}</span>
-                        </div>
+                    <div class="text-right">
+                        <span class="text-emerald-400 text-[9px] font-black uppercase block">Net à Remettre</span>
+                        <span class="font-numeric font-black text-emerald-400 text-lg">${formatCurrency(amount)}</span>
                     </div>
                 </div>
             `;
