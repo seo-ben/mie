@@ -704,7 +704,7 @@ class AdminTransactionController extends Controller
      */
     private function exportToExcel($transactions)
     {
-        return \Excel::download(
+        return \Maatwebsite\Excel\Facades\Excel::download(
             new \App\Exports\TransactionExport($transactions),
             'transactions_' . date('Y-m-d_His') . '.xlsx'
         );

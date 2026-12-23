@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 use function Illuminate\Log\log;
 
@@ -1149,7 +1150,7 @@ class AdminAccountController extends Controller
 
                     // Avertissement si on passe sous le solde minimum
                     if ($balanceAfter < $minimumBalance && $balanceAfter > 0) {
-                        \Log::warning("Retrait sous le solde minimum pour le compte {$account->account_number}");
+                        Log::warning("Retrait sous le solde minimum pour le compte {$account->account_number}");
                     }
 
                 } elseif ($account->account_type === 'tontine') {
