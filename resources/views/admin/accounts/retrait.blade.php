@@ -92,19 +92,25 @@
                 <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Aucun compte actif avec solde détecté</p>
             </div>
 
-            <!-- TERMINAL DE DÉCAISSEMENT (Formulaire Principal) -->
-            <div id="withdrawalFormContainer" class="hidden transition-all duration-500 transform translate-y-4">
-                <div id="accountInfoCard" class="mb-6"></div>
+            <!-- TERMINAL DE DÉCAISSEMENT (Modal) -->
+            <div id="withdrawalFormContainer" onclick="if(event.target === this) closeWithdrawalModal()" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm overflow-y-auto p-4 md:p-8 flex items-start md:items-center justify-center">
+                <div class="w-full max-w-4xl my-auto space-y-4">
+                <div id="accountInfoCard"></div>
 
                 <div class="bank-card overflow-hidden shadow-2xl border-rose-100">
-                    <div class="px-8 py-5 bg-slate-900 flex items-center gap-4">
-                        <div class="w-10 h-10 rounded-xl bg-rose-500 flex items-center justify-center text-white text-lg ring-4 ring-rose-500/20">
-                            <i class="fas fa-outdent"></i>
+                    <div class="px-8 py-5 bg-slate-900 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-rose-500 flex items-center justify-center text-white text-lg ring-4 ring-rose-500/20">
+                                <i class="fas fa-outdent"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-black text-white uppercase tracking-widest leading-none mb-1">Terminal de Décaissement</h3>
+                                <p class="text-[9px] font-bold text-white/50 uppercase">Type d'opération : Retrait Immédiat</p>
+                            </div>
                         </div>
-                        <div>
-                            <h3 class="text-xs font-black text-white uppercase tracking-widest leading-none mb-1">Terminal de Décaissement</h3>
-                            <p class="text-[9px] font-bold text-white/50 uppercase">Type d'opération : Retrait Immédiat</p>
-                        </div>
+                        <button type="button" onclick="closeWithdrawalModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition" title="Fermer">
+                            <i class="fas fa-times"></i>
+                        </button>
                     </div>
 
                     <form id="withdrawalForm" class="p-8 space-y-8">
@@ -226,11 +232,12 @@
                             <button type="submit" id="submitBtn" class="flex-1 btn-bank btn-bank-danger !py-5 text-sm uppercase font-black shadow-2xl shadow-rose-500/20 active:scale-95 transition-all">
                                 <i class="fas fa-unlock-keyhole mr-2"></i> Valider & Débloquer les Fonds
                             </button>
-                            <button type="button" onclick="resetAll()" class="btn-bank btn-bank-outline !py-5 px-10 text-xs uppercase font-black">
+                            <button type="button" onclick="closeWithdrawalModal()" class="btn-bank btn-bank-outline !py-5 px-10 text-xs uppercase font-black">
                                 <i class="fas fa-ban mr-1 text-[10px]"></i> Annuler
                             </button>
                         </div>
                     </form>
+                </div>
                 </div>
             </div>
         </div>
@@ -467,15 +474,15 @@
         `;
 
         document.getElementById('withdrawalFormContainer').classList.remove('hidden');
-        document.getElementById('withdrawalFormContainer').classList.add('translate-y-0');
+        document.body.classList.add('overflow-hidden');
         updateAuditRecap();
         
-        window.scrollTo({
-            top: document.getElementById('withdrawalFormContainer').offsetTop - 100,
-            behavior: 'smooth'
-        });
-        
-        setTimeout(() => amountInput.focus(), 500);
+        setTimeout(() => amountInput.focus(), 200);
+    }
+
+    function closeWithdrawalModal() {
+        document.getElementById('withdrawalFormContainer').classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
     }
 
     function updateAuditRecap() {
@@ -634,6 +641,7 @@
                     modalInner.insertBefore(printBtn, modalInner.querySelector('button[onclick="closeSuccessModal()"]'));
                 }
                 
+                closeWithdrawalModal();
                 document.getElementById('successModal').classList.remove('hidden');
             } else {
                 alert('Échec de Décaissement : ' + (result.message || 'Exception de solde inconnue'));
@@ -650,7 +658,7 @@
     function resetAll() {
         selectedAccount = null;
         document.getElementById('searchInput').value = '';
-        document.getElementById('withdrawalFormContainer').classList.add('hidden');
+        closeWithdrawalModal();
         document.getElementById('searchResults').classList.add('hidden');
         document.getElementById('initialState').classList.remove('hidden');
         document.getElementById('emptyMessage').classList.add('hidden');
