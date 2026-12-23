@@ -565,6 +565,19 @@ class AdminAccountController extends Controller
         }
 
         /**
+         * Résoudre la date d'opération (seul l'admin peut spécifier une date personnalisée/antérieure)
+         */
+        private function resolveAdminTransactionDate(Request $request): Carbon
+        {
+            $user = auth()->user();
+            if ($user && in_array($user->role, ['administrateur_systeme', 'administrateur_reglementaire']) && $request->filled('transaction_date')) {
+                return Carbon::parse($request->input('transaction_date') . ' ' . now()->format('H:i:s'));
+            }
+
+            return now();
+        }
+
+        /**
          * Obtenir les frais d'activation selon le type
          */
         public function getActivationFee($type)
@@ -1065,6 +1078,7 @@ class AdminAccountController extends Controller
                 'recipient_name' => 'required|string|max:255',
                 'recipient_phone' => 'nullable|string|max:20',
                 'recipient_id' => 'nullable|string|max:50',
+                'transaction_date' => 'nullable|date',
             ]);
 
             try {
@@ -1178,8 +1192,8 @@ class AdminAccountController extends Controller
                     'processed_by' => auth()->id(),
                     'cashier_session_id' => $this->getCurrentSessionId(),
                     'agency_id' => auth()->user()->agency_id,
-                    'processed_at' => now(),
-                    'transaction_date' => now(),
+                    'processed_at' => $this->resolveAdminTransactionDate($request),
+                    'transaction_date' => $this->resolveAdminTransactionDate($request),
                 ]);
 
                 // â Mettre à jour le solde du compte (débit total)
@@ -1390,6 +1404,7 @@ class AdminAccountController extends Controller
                 'mobile_money_operator' => 'nullable|in:tmoney,flooz',
                 'payment_reference' => 'nullable|string|max:100',
                 'description' => 'nullable|string|max:500',
+                'transaction_date' => 'nullable|date',
             ]);
 
             if ($request->payment_method === 'mobile_money' && !$request->filled('mobile_money_operator')) {
@@ -1548,8 +1563,8 @@ class AdminAccountController extends Controller
                         'processed_by' => auth()->id(),
                         'cashier_session_id' => $this->getCurrentSessionId(),
                         'agency_id' => auth()->user()->agency_id,
-                        'processed_at' => now(),
-                        'transaction_date' => now(),
+                        'processed_at' => $this->resolveAdminTransactionDate($request),
+                        'transaction_date' => $this->resolveAdminTransactionDate($request),
                     ]);
 
                     // Mettre à jour le solde du compte
@@ -1568,6 +1583,7 @@ class AdminAccountController extends Controller
 
                 } else {
                     // ===== COMPTE D'ÉPARGNE (INCHANGÉ) =====
+                    $txDate = $this->resolveAdminTransactionDate($request);
                     $transaction = Transaction::create([
                         'transaction_reference' => $this->generateTransactionReference(),
                         'account_id' => $account->id,
@@ -1584,8 +1600,8 @@ class AdminAccountController extends Controller
                         'processed_by' => auth()->id(),
                         'cashier_session_id' => $this->getCurrentSessionId(),
                         'agency_id' => auth()->user()->agency_id,
-                        'processed_at' => now(),
-                        'transaction_date' => now(),
+                        'processed_at' => $txDate,
+                        'transaction_date' => $txDate,
                     ]);
 
                     $account->update([
@@ -1979,6 +1995,7 @@ class AdminAccountController extends Controller
                 'mobile_money_operator' => 'nullable|in:tmoney,flooz',
                 'payment_reference' => 'nullable|string|max:100',
                 'description' => 'nullable|string|max:500',
+                'transaction_date' => 'nullable|date',
             ]);
 
             // Validation opérateur Mobile Money
@@ -2036,6 +2053,8 @@ class AdminAccountController extends Controller
                         $q->whereIn('status', ['pending', 'overdue', 'partial'])->orderBy('payment_number');
                     }])->lockForUpdate()->findOrFail($accountId);
 
+                    $txDate = $this->resolveAdminTransactionDate($request);
+
                     // Transaction Globale
                     $transaction = Transaction::create([
                         'transaction_reference' => $this->generateTransactionReference(),
@@ -2049,8 +2068,8 @@ class AdminAccountController extends Controller
                         'processed_by' => auth()->id(),
                         'agency_id' => auth()->user()->agency_id ?? 1,
                         'cashier_session_id' => $sessionId,
-                        'processed_at' => now(),
-                        'transaction_date' => now(),
+                        'processed_at' => $txDate,
+                        'transaction_date' => $txDate,
                     ]);
 
                     // ð¥ RÉPARTITION INTELLIGENTE SUR LES ÉCHÉANCES
@@ -2190,8 +2209,8 @@ class AdminAccountController extends Controller
                 'status' => 'completed',
                 'processed_by' => auth()->id(),
                 'cashier_session_id' => $sessionId,
-                'processed_at' => now(),
-                'transaction_date' => now(),
+                'processed_at' => $this->resolveAdminTransactionDate($request),
+                'transaction_date' => $this->resolveAdminTransactionDate($request),
             ]);
 
             $account->update([
@@ -2256,8 +2275,8 @@ class AdminAccountController extends Controller
                 'status' => 'completed',
                 'processed_by' => auth()->id(),
                 'cashier_session_id' => $sessionId,
-                'processed_at' => now(),
-                'transaction_date' => now(),
+                'processed_at' => $this->resolveAdminTransactionDate($request),
+                'transaction_date' => $this->resolveAdminTransactionDate($request),
             ]);
 
             // Mettre à jour le compte et la tontine
@@ -2413,6 +2432,7 @@ class AdminAccountController extends Controller
                 'mobile_money_operator' => 'nullable|in:tmoney,flooz',
                 'payment_reference' => 'nullable|string|max:100',
                 'description' => 'nullable|string|max:500',
+                'transaction_date' => 'nullable|date',
             ]);
 
             try {
@@ -2491,8 +2511,8 @@ class AdminAccountController extends Controller
                     'status' => 'completed',
                     'processed_by' => auth()->id(),
                     'cashier_session_id' => $this->getCurrentSessionId(),
-                    'processed_at' => now(),
-                    'transaction_date' => now(),
+                    'processed_at' => $this->resolveAdminTransactionDate($request),
+                    'transaction_date' => $this->resolveAdminTransactionDate($request),
                 ]);
 
                 $account->update([

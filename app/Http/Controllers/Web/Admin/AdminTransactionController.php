@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Web\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use App\Models\Account;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -295,6 +297,78 @@ class AdminTransactionController extends Controller
                 'success' => false,
                 'message' => 'Erreur lors du rejet: ' . $e->getMessage()
             ], 500);
+        }
+    }
+
+    /**
+     * Modifier la date d'une transaction existante (Admin uniquement)
+     */
+    public function updateDate(Request $request, $id)
+    {
+        $user = Auth::user();
+        if (!$user || !in_array($user->role, ['administrateur_systeme', 'administrateur_reglementaire'])) {
+            abort(403, 'Seul l\'administrateur peut modifier la date d\'une opération.');
+        }
+
+        $request->validate([
+            'transaction_date' => 'required|date',
+        ]);
+
+        try {
+            $transaction = Transaction::findOrFail($id);
+            $oldDate = $transaction->transaction_date ? Carbon::parse($transaction->transaction_date) : now();
+            $timePart = $oldDate->format('H:i:s');
+            $newDateTime = Carbon::parse($request->transaction_date . ' ' . $timePart);
+
+            $oldValues = [
+                'transaction_date' => $transaction->transaction_date?->toDateTimeString(),
+                'processed_at'     => $transaction->processed_at?->toDateTimeString(),
+            ];
+
+            $transaction->update([
+                'transaction_date' => $newDateTime,
+                'processed_at'     => $newDateTime,
+            ]);
+
+            try {
+                AuditLog::create([
+                    'user_id'         => $user->id,
+                    'action'          => 'update_transaction_date',
+                    'table_name'      => 'transactions',
+                    'record_id'       => $transaction->id,
+                    'old_values'      => $oldValues,
+                    'new_values'      => [
+                        'transaction_date' => $newDateTime->toDateTimeString(),
+                        'processed_at'     => $newDateTime->toDateTimeString(),
+                    ],
+                    'ip_address'      => $request->ip(),
+                    'user_agent'      => $request->userAgent(),
+                    'additional_data' => [
+                        'description' => "Modification de la date de l'opération {$transaction->transaction_reference} : {$oldDate->format('d/m/Y')} -> {$newDateTime->format('d/m/Y')}",
+                    ],
+                ]);
+            } catch (\Throwable $e) {
+                // Ne pas bloquer la mise à jour si audit_logs échoue
+            }
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success'        => true,
+                    'message'        => "Date de l'opération mise à jour au {$newDateTime->format('d/m/Y')}.",
+                    'formatted_date' => $newDateTime->format('d/m/Y H:i'),
+                    'iso_date'       => $newDateTime->format('Y-m-d'),
+                ]);
+            }
+
+            return back()->with('success', "Date de l'opération {$transaction->transaction_reference} mise à jour au {$newDateTime->format('d/m/Y')}.");
+        } catch (\Exception $e) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Erreur lors de la modification de la date : ' . $e->getMessage(),
+                ], 500);
+            }
+            return back()->with('error', 'Erreur lors de la modification de la date : ' . $e->getMessage());
         }
     }
 

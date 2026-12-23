@@ -158,6 +158,7 @@ Route::middleware(['role:administrateur_systeme,administrateur_reglementaire'])-
         Route::get('{transaction}', [AdminTransactionController::class, 'show'])->name('show');
         Route::post('{transaction}/validate', [AdminTransactionController::class, 'validatestran'])->name('validate');
         Route::post('{transaction}/reject', [AdminTransactionController::class, 'reject'])->name('reject');
+        Route::post('{transaction}/update-date', [AdminTransactionController::class, 'updateDate'])->name('update-date');
         Route::get('/analytics/dashboard', [AdminTransactionController::class, 'analytics'])->name('analytics');
         Route::get('/export/data', [AdminTransactionController::class, 'export'])->name('export');
         Route::get('/{transaction}/receipt', [AdminTransactionController::class, 'generateReceipt'])->name('receipt');

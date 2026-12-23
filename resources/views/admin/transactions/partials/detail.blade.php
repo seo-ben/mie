@@ -227,6 +227,12 @@
                     <i class="mr-2 fas fa-fingerprint text-blue-400 group-hover:scale-110 transition"></i>
                     <span class="text-xs font-black uppercase tracking-widest">Générer l'Artefact de Transaction</span>
                 </a>
+
+                <button type="button"
+                        onclick="openEditDateModal({{ $transaction->id }}, '{{ $transaction->transaction_reference }}', '{{ ($transaction->transaction_date ?? $transaction->created_at)->format('Y-m-d') }}')"
+                        class="w-full flex items-center justify-center px-4 py-2.5 text-amber-800 transition-colors rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-black uppercase tracking-wider">
+                    <i class="mr-2 fas fa-calendar-day"></i>Modifier la Date ({{ ($transaction->transaction_date ?? $transaction->created_at)->format('d/m/Y') }})
+                </button>
                 
                 @if($transaction->receipt)
                 <a href="{{ $transaction->receipt->receipt_url }}"

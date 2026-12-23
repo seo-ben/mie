@@ -237,7 +237,11 @@
                 </div>
 
                 <!-- Artefacts Documentaires -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Date de l'Opération (Admin)</label>
+                        <input type="date" name="transaction_date" class="bank-input text-xs font-bold" value="{{ old('transaction_date', date('Y-m-d')) }}">
+                    </div>
                     <div class="space-y-2">
                         <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Référence du Versement</label>
                         <input type="text" name="payment_reference" class="bank-input text-xs font-bold" placeholder="N° de Transaction Externe" value="{{ old('payment_reference') }}">
